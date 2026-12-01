@@ -252,6 +252,30 @@ async function saveCrudRecordV91(payload) {
     };
     const { error } = await supabase.from('receivables').upsert(row, { onConflict: 'id' });
     if (error) return { status: 'error', message: error.message };
+
+    if (payload && payload.paymentLog && typeof payload.paymentLog === 'object') {
+      const pl = payload.paymentLog;
+      const amt = Math.max(0, Number(pl.nominalTagihan || 0));
+      if (pl.idPg && amt > 0) {
+        const pgRow = {
+          id_pg: String(pl.idPg).trim(),
+          no_nota: String(pl.noNota || `${row.no_nota} (Bayar Piutang)`),
+          waktu: String(pl.waktu || nowStr),
+          kode_pelanggan: row.kode_pelanggan,
+          nama_pelanggan: row.nama_pelanggan,
+          channel: String(pl.channel || 'Tunai'),
+          provider: String(pl.provider || `Pelunasan Piutang (${recId})`),
+          ref_no: String(pl.refNo || ''),
+          nominal_tagihan: amt,
+          biaya_mdr: 0,
+          nominal_bersih: amt,
+          status: pl.channel === 'Tunai' ? 'TERVERIFIKASI' : 'PENDING',
+          nama_sales: String(pl.namaSales || uname)
+        };
+        await supabase.from('payment_gateway_logs').upsert(pgRow, { onConflict: 'id_pg' });
+      }
+    }
+
     await appendActivityLog('SAVE_RECEIVABLE', uname, recId, `Simpan data piutang ${row.nama_pelanggan} Sisa Rp ${row.sisa_piutang}`);
   } else if (type === 'DAILY_CLOSING') {
     const clsId = String(rec.id || `CLS-${getTodayCompactJakarta()}`);

@@ -1675,7 +1675,7 @@ table.data-table thead th {
                 <span class="mono" id="posGrandTotalText">Rp 0</span>
               </div>
               <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:#10B981;margin-top:4px;">
-                <span>Kembalian:</span>
+                <span id="posChangeLabel">Kembalian:</span>
                 <span class="mono" id="posChangeText">Rp 0</span>
               </div>
             </div>
@@ -2814,7 +2814,7 @@ table.data-table thead th {
           🔒 Formula Bibit, Harga Modal (HPP) & Margin Produk
         </button>
         <button type="button" class="btn btn-sm" id="subPrivVarCostBtn" onclick="switchPrivacySubtab('varcost')">
-          💰 Harga Modal (HPP) & Margin Varian Botol (24)
+          💰 Harga Modal (HPP) &amp; Margin Varian Botol
         </button>
         <button type="button" class="btn btn-sm" id="subPrivSuppliersBtn" onclick="switchPrivacySubtab('suppliers')">
           🏭 Database Rahasia Pemasok / Supplier (<span id="countSuppliersBadge">11</span>)
@@ -3708,9 +3708,9 @@ table.data-table thead th {
             <label class="field-label">Target Kategori Produk</label>
             <select id="bulkStockTargetCat" class="select">
               <option value="ALL">Semua Produk</option>
-              <option value="CLASSIC">Hanya Kategori CLASSIC (103)</option>
-              <option value="PREMIUM">Hanya Kategori PREMIUM (174)</option>
-              <option value="LAUNDRY">Hanya Kategori LAUNDRY (4)</option>
+              <option value="CLASSIC">Kategori CLASSIC</option>
+              <option value="PREMIUM">Kategori PREMIUM</option>
+              <option value="LAUNDRY">Kategori LAUNDRY</option>
             </select>
           </div>
           <div class="field-group">

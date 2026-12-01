@@ -396,12 +396,23 @@ function executeBulkStockUpdate() {
         });
       }
       saveState();
-      callGasBackend('updateBulkStockV91', { stockMode: newMode, targetCategory: targetCat, actionType: actionType, valueMl: valMl, username: (appState.currentUser && appState.currentUser.username) || 'prassetiosh' });
-      addActivityLog('BULK_STOCK_SETTING', targetCat, ("Setting stok massal: " + (modeText) + " (" + (count) + " produk diperbarui)"));
-      closeModal('bulkStockModal');
-      updateRoleUI();
-      loadSettingsToForm();
-      showToast(("Setting massal stok berhasil diterapkan (" + (modeText) + ")!"));
+      showToast('⏳ Menyimpan pengaturan stok ke Supabase...');
+      callGasBackend('updateBulkStockV91', { stockMode: newMode, targetCategory: targetCat, actionType: actionType, valueMl: valMl, username: (appState.currentUser && appState.currentUser.username) || 'prassetiosh' }, function(res) {
+        if (res && res.status === 'success') {
+          addActivityLog('BULK_STOCK_SETTING', targetCat, ("Setting stok massal: " + (modeText) + " (" + (count) + " produk diperbarui)"));
+          closeModal('bulkStockModal');
+          updateRoleUI();
+          loadSettingsToForm();
+          initGasCloudBootstrap();
+          showToast(("Setting massal stok berhasil diterapkan (" + (modeText) + ")!"));
+        } else {
+          showToast('⚠️ ' + ((res && res.message) || 'Gagal menerapkan pengaturan stok massal.'));
+          initGasCloudBootstrap();
+        }
+      }, function() {
+        showToast('⚠️ Koneksi terputus saat menyimpan pengaturan stok.');
+        initGasCloudBootstrap();
+      });
     }
   );
 }
@@ -759,18 +770,27 @@ function recalcPosCart(autoMatchCash) {
 
   const cashEl = document.getElementById('posCashReceived');
   const payMethod = document.getElementById('posPayMethod').value;
-  if (autoMatchCash || payMethod !== 'Tunai' || Number(cashEl.value) === 0) {
+  if (payMethod !== 'Tunai' && payMethod !== 'Piutang') {
+    cashEl.value = grandTotal;
+  } else if (autoMatchCash && payMethod === 'Tunai') {
     cashEl.value = grandTotal;
   }
   const cashReceived = Math.max(0, Number(cashEl.value) || 0);
-  const change = Math.max(0, cashReceived - grandTotal);
+  const isPiutang = payMethod === 'Piutang';
+  const changeOrDue = isPiutang ? Math.max(0, grandTotal - cashReceived) : Math.max(0, cashReceived - grandTotal);
 
   document.getElementById('posTotalItems').textContent = totalItems;
   document.getElementById('posTotalMl').textContent = totalMl;
   document.getElementById('posSubtotalText').textContent = formatRp(subtotal);
   document.getElementById('posDiscountText').textContent = '- ' + formatRp(discount);
   document.getElementById('posGrandTotalText').textContent = formatRp(grandTotal);
-  document.getElementById('posChangeText').textContent = formatRp(change);
+  const chgLbl = document.getElementById('posChangeLabel');
+  const chgText = document.getElementById('posChangeText');
+  if (chgLbl) chgLbl.textContent = isPiutang ? 'Sisa Piutang:' : 'Kembalian:';
+  if (chgText) {
+    chgText.textContent = formatRp(changeOrDue);
+    chgText.style.color = isPiutang && changeOrDue > 0 ? '#D97706' : '#10B981';
+  }
 
   const mobCount = document.getElementById('mobCartCount');
   const mobTotal = document.getElementById('mobCartTotal');
@@ -844,7 +864,9 @@ function openPreSaveCheckoutPanel() {
       '<div style="display:flex;justify-content:space-between;color:var(--accent);"><span>Diskon:</span><strong class="mono">- ' + formatRp(discount) + '</strong></div>' +
       '<div style="display:flex;justify-content:space-between;font-size:15px;margin-top:4px;padding-top:4px;border-top:1px dashed var(--border-strong);"><span>TOTAL SIMPAN:</span><strong class="mono">' + formatRp(grandTotal) + '</strong></div>' +
       '<div style="display:flex;justify-content:space-between;"><span>Dibayar (' + payMethod + '):</span><strong class="mono">' + formatRp(cashReceived) + '</strong></div>' +
-      '<div style="display:flex;justify-content:space-between;color:#10B981;"><span>Kembalian:</span><strong class="mono">' + formatRp(cashReceived - grandTotal) + '</strong></div>' +
+      (payMethod === 'Piutang'
+        ? '<div style="display:flex;justify-content:space-between;color:#D97706;"><span>Sisa Piutang:</span><strong class="mono">' + formatRp(Math.max(0, grandTotal - cashReceived)) + '</strong></div>'
+        : '<div style="display:flex;justify-content:space-between;color:#10B981;"><span>Kembalian:</span><strong class="mono">' + formatRp(Math.max(0, cashReceived - grandTotal)) + '</strong></div>') +
     '</div>' + pgPreviewHtml);
 
   document.getElementById('preSaveCheckoutModal').classList.add('open');
@@ -1247,23 +1269,22 @@ function executeArchiveDatabase() {
       if (dlOpt === 'YES') {
         exportExcelDatabase('ALL_MASTER');
       }
-      const movedCount = appState.transactions.length;
-      appState.transactions.forEach(t => {
-        appState.archives.unshift(Object.assign({}, t, {
-          batchKode,
-          batchLabel: label,
-          archivedAt: nowStr
-        }));
+      showToast('⏳ Mengarsipkan transaksi ke Supabase...');
+      callGasBackend('archiveTransactionsV91', { periodLabel: label }, function(res) {
+        if (res && res.status === 'success') {
+          closeModal('archiveDatabaseModal');
+          initGasCloudBootstrap(function() {
+            renderTransactionHistoryTable();
+            renderArchiveTable();
+            switchPosSubtab('archive');
+          });
+          showToast('Berhasil! ' + (res.movedCount || 0) + ' transaksi diarsipkan (' + (res.batchCode || label) + '). Buku transaksi baru siap digunakan.');
+        } else {
+          showToast('⚠️ ' + ((res && res.message) || 'Gagal mengarsipkan transaksi.'));
+        }
+      }, function() {
+        showToast('⚠️ Koneksi terputus saat mengarsipkan transaksi.');
       });
-      appState.transactions = [];
-      callGasBackend('archiveTransactionsV91', { periodLabel: label });
-      addActivityLog('ARCHIVE_DATABASE', batchKode, ("Mengarsipkan " + (movedCount) + " transaksi ke " + (batchKode) + " (" + (label) + ") & membuat buku database baru"));
-      saveState();
-      closeModal('archiveDatabaseModal');
-      renderTransactionHistoryTable();
-      renderArchiveTable();
-      switchPosSubtab('archive');
-      showToast(("Berhasil! " + (movedCount) + " transaksi diarsipkan ke " + (batchKode) + ". Buku transaksi baru siap digunakan."));
     }
   );
 }
@@ -2210,7 +2231,7 @@ function exportExcelDatabase(forcedTarget) {
   }
   const target = forcedTarget || document.getElementById('exportTargetSelect').value;
   const wb = buildMasterWorkbook(target);
-  const fname = target === 'ALL_MASTER' ? ("v91_kasirparfum_master_database.xlsx") : ("v91_" + (target.replace(/\s+/g, '_')) + ".xlsx");
+  const fname = target === 'ALL_MASTER' ? ("WisataParfum_Master_Database.xlsx") : ("WisataParfum_" + (target.replace(/\s+/g, '_')) + ".xlsx");
   XLSX.writeFile(wb, fname);
   addActivityLog('EXPORT_EXCEL', target, ("Mengekspor database ke file Excel " + (fname)));
   showToast(("File Excel \"" + (fname) + "\" berhasil diekspor!"));
@@ -2226,7 +2247,7 @@ function exportExcelTemplate() {
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([
     { 'kode (unik)': 'PLG-1028', nama: 'Nama Pelanggan Baru', 'phone/whatsapp': '6281234567890', email: 'pelanggan@gmail.com', 'tanggal bergabung': '13/11/2026', alamat: 'Jakarta Timur', keterangan: 'Member Reguler' }
   ]), 'data pelanggan');
-  XLSX.writeFile(wb, 'Template_Impor_v91_kasirparfum.xlsx');
+  XLSX.writeFile(wb, 'Template_Impor_WisataParfum.xlsx');
   showToast('Template standar Excel berhasil diunduh!');
 }
 
@@ -2277,7 +2298,7 @@ function confirmExecuteExcelImport() {
 
 function executeExcelImportProcess(target, mode) {
   let updatedCount = 0;
-  const request = { products: [], customers: [] };
+  const request = { products: [], priceVariants: [], privacyData: [], customers: [], suppliers: [], salesStaff: [] };
 
   const importProductsSheet = (rows) => {
     if (!rows || !rows.length) return;
@@ -2305,11 +2326,60 @@ function executeExcelImportProcess(target, mode) {
         updatedAt: formatDateTimeNow()
       };
       const exIdx = appState.products.findIndex(p => p.kode === kode);
-      if (exIdx >= 0 && mode === 'UPSERT') {
+      if ((exIdx >= 0 && mode === 'UPSERT') || exIdx < 0) {
         request.products.push(item);
         updatedCount++;
-      } else if (exIdx < 0) {
-        request.products.push(item);
+      }
+    });
+  };
+
+  const importVariantsSheet = (rows) => {
+    if (!rows || !rows.length) return;
+    rows.forEach((r, idx) => {
+      const id = String(r.ID_Varian || r.id || '').trim();
+      if (!id) return;
+      const item = {
+        id,
+        kategori: String(r.Kategori_Kualitas || r.kategori || 'CLASSIC').trim(),
+        nama: String(r.Nama_Varian || r.nama || id).trim(),
+        grade: String(r.Grade || r.grade || '').trim(),
+        volumeMl: Number(r.Volume_Ml ?? r.volumeMl ?? 1) || 1,
+        harga: Number(r.Harga ?? r.harga ?? 0) || 0,
+        hargaModal: Number(r.Harga_Modal ?? r.hargaModal ?? 0) || 0,
+        tipe: String(r.Tipe_Hitung || r.tipe || 'PAKET').trim(),
+        urutan: Number(r.Urutan ?? r.urutan ?? (idx + 1)) || (idx + 1),
+        status: String(r.Status_Aktif || r.status || 'AKTIF').trim(),
+        keterangan: String(r.Keterangan_Varian || r.keterangan || '').trim(),
+        updatedAt: formatDateTimeNow()
+      };
+      const exIdx = appState.priceVariants.findIndex(v => v.id === id);
+      if ((exIdx >= 0 && mode === 'UPSERT') || exIdx < 0) {
+        request.priceVariants.push(item);
+        updatedCount++;
+      }
+    });
+  };
+
+  const importPrivacySheet = (rows) => {
+    if (!rows || !rows.length) return;
+    rows.forEach((r) => {
+      const kodeProduk = String(r.Kode_Produk || r.kodeProduk || '').trim();
+      if (!kodeProduk) return;
+      const item = {
+        kodeProduk,
+        brandPabrikan: String(r.Brand || r.brandPabrikan || 'LUZI').trim(),
+        varianBibit: String(r.Varian || r.varianBibit || '').trim(),
+        inspiredBy: String(r.Inspired_By || r.inspiredBy || '').trim(),
+        kategori: String(r.Kategori || (kodeProduk.startsWith('CLS') ? 'CLASSIC' : (kodeProduk.startsWith('LAU') ? 'LAUNDRY' : 'PREMIUM'))).trim(),
+        rasioVIP: String(r.Rasio_VIP || r.rasioVIP || '65% Bibit : 35% Absolute').trim(),
+        rasioVVIP: String(r.Rasio_VVIP || r.rasioVVIP || '85% Bibit : 15% Absolute').trim(),
+        hargaModalMl: Number(r.Harga_Modal_Ml ?? r.hargaModalMl ?? 1500) || 1500,
+        pemasok: String(r.Pemasok || r.pemasok || '').trim(),
+        lokasiRak: String(r.Lokasi_Rak || r.lokasiRak || 'RAK-PRE-01').trim()
+      };
+      const exIdx = appState.privacyData.findIndex(d => d.kodeProduk === kodeProduk);
+      if ((exIdx >= 0 && mode === 'UPSERT') || exIdx < 0) {
+        request.privacyData.push(item);
         updatedCount++;
       }
     });
@@ -2332,11 +2402,54 @@ function executeExcelImportProcess(target, mode) {
         keterangan: String(r.keterangan || 'Member Reguler')
       };
       const exIdx = appState.customers.findIndex(c => c.kode === kode);
-      if (exIdx >= 0 && mode === 'UPSERT') {
+      if ((exIdx >= 0 && mode === 'UPSERT') || exIdx < 0) {
         request.customers.push(item);
         updatedCount++;
-      } else if (exIdx < 0) {
-        request.customers.push(item);
+      }
+    });
+  };
+
+  const importSuppliersSheet = (rows) => {
+    if (!rows || !rows.length) return;
+    rows.forEach((r) => {
+      const kode = String(r.kode || r.Kode_Pemasok || '').trim();
+      if (!kode) return;
+      const item = {
+        kode,
+        nama: String(r.nama || r.Nama || kode).trim(),
+        brand: String(r.brand || r.Brand || '').trim(),
+        telepon: String(r.telepon || r.Telepon || '').trim(),
+        email: String(r.email || r.Email || '').trim(),
+        alamat: String(r.alamat || r.Alamat || '').trim(),
+        estimasiPo: Number(r.estimasiPo ?? r.Estimasi_PO ?? 0) || 0,
+        keterangan: String(r.keterangan || r.Keterangan || '').trim()
+      };
+      const exIdx = appState.suppliers.findIndex(s => s.kode === kode);
+      if ((exIdx >= 0 && mode === 'UPSERT') || exIdx < 0) {
+        request.suppliers.push(item);
+        updatedCount++;
+      }
+    });
+  };
+
+  const importSalesSheet = (rows) => {
+    if (!rows || !rows.length) return;
+    rows.forEach((r) => {
+      const kode = String(r.kode || r.Kode_Sales || '').trim();
+      if (!kode) return;
+      const item = {
+        kode,
+        nama: String(r.nama || r.Nama || kode).trim(),
+        jabatan: String(r.jabatan || r.Jabatan || 'Kasir & Peracik').trim(),
+        telepon: String(r.telepon || r.Telepon || '').trim(),
+        email: String(r.email || r.Email || '').trim(),
+        target: Number(r.target ?? r.Target ?? 0) || 0,
+        komisiPct: Number(r.komisiPct ?? r.Komisi_Pct ?? 3) || 3,
+        status: String(r.status || r.Status || 'AKTIF').trim()
+      };
+      const exIdx = appState.salesStaff.findIndex(s => s.kode === kode);
+      if ((exIdx >= 0 && mode === 'UPSERT') || exIdx < 0) {
+        request.salesStaff.push(item);
         updatedCount++;
       }
     });
@@ -2346,19 +2459,37 @@ function executeExcelImportProcess(target, mode) {
   if (target === 'AUTO_ALL' || target === 'Products') {
     importProductsSheet(parsedImportData['Products'] || (target === 'Products' ? firstSheetRows : []));
   }
+  if (target === 'AUTO_ALL' || target === 'Price_Variants') {
+    importVariantsSheet(parsedImportData['Price_Variants'] || (target === 'Price_Variants' ? firstSheetRows : []));
+  }
+  if (target === 'AUTO_ALL' || target === 'data privacy') {
+    importPrivacySheet(parsedImportData['data privacy'] || (target === 'data privacy' ? firstSheetRows : []));
+  }
   if (target === 'AUTO_ALL' || target === 'data pelanggan') {
     importCustomersSheet(parsedImportData['data pelanggan'] || (target === 'data pelanggan' ? firstSheetRows : []));
   }
+  if (target === 'AUTO_ALL' || target === 'Pemasok') {
+    importSuppliersSheet(parsedImportData['Pemasok'] || (target === 'Pemasok' ? firstSheetRows : []));
+  }
+  if (target === 'AUTO_ALL' || target === 'Sales') {
+    importSalesSheet(parsedImportData['Sales'] || (target === 'Sales' ? firstSheetRows : []));
+  }
 
+  if (updatedCount === 0) {
+    showToast('⚠️ Tidak ada baris baru/perubahan yang cocok untuk diimpor. Periksa nama kolom atau pilih tabel yang sesuai.');
+    return;
+  }
+
+  showToast('⏳ Mengimpor ' + updatedCount + ' baris ke Supabase...');
   callGasBackend('syncFullMasterToSheetV91', request, function(result) {
-    if (result?.status === 'success') {
-      showToast('Impor selesai. ' + updatedCount + ' baris diproses.');
+    if (result && result.status === 'success') {
+      showToast('✅ Impor selesai. ' + updatedCount + ' baris berhasil disimpan.');
     } else {
-      showToast('Impor gagal atau hanya tersimpan sebagian. Periksa hasil di Supabase.');
+      showToast('⚠️ ' + ((result && result.message) || 'Impor gagal atau hanya tersimpan sebagian. Periksa hasil di Supabase.'));
     }
     initGasCloudBootstrap();
   }, function() {
-    showToast('Koneksi terputus. Periksa hasil impor sebelum mencoba kembali.');
+    showToast('⚠️ Koneksi terputus. Periksa hasil impor sebelum mencoba kembali.');
     initGasCloudBootstrap();
   });
 }
@@ -2576,7 +2707,7 @@ function openUserAccountModal(username) {
   currentCrudContext = { type: 'USER_ACCOUNT', isEdit: Boolean(ex), key: username };
 
   document.getElementById('crudModalTitle').textContent = ex ? ("🛡️ Edit Akun: " + (ex.username)) : '➕ Tambah Akun Pengguna Baru';
-  document.getElementById('crudModalBody').innerHTML = (sanitizeKasirMarkup("\n    <div style=\"display:grid;grid-template-columns:1fr 1fr;gap:10px;\">\n      <div class=\"field-group\">\n        <label class=\"field-label\">Username Login</label>\n        <input type=\"text\" id=\"fUsrName\" class=\"input mono\" required value=\"" + (ex ? ex.username : '') + "\" " + (ex ? 'readonly' : '') + ">\n      </div>\n      <div class=\"field-group\">\n        <label class=\"field-label\">Nama Lengkap</label>\n        <input type=\"text\" id=\"fUsrFull\" class=\"input\" required value=\"" + (ex ? ex.namaLengkap : '') + "\">\n      </div>\n      <div class=\"field-group\">\n        <label class=\"field-label\">Password Keamanan</label>\n        <input type=\"password\" id=\"fUsrPass\" class=\"input mono\" required value=\"" + (ex ? ex.password : '') + "\">\n      </div>\n      <div class=\"field-group\">\n        <label class=\"field-label\">PIN Cepat (4-6 Digit)</label>\n        <input type=\"password\" id=\"fUsrPin\" class=\"input mono\" required value=\"" + (ex ? (ex.pin || '') : '') + "\">\n      </div>\n      <div class=\"field-group\" style=\"grid-column:span 2;\">\n        <label class=\"field-label\">Level Hak Akses (Role)</label>\n        <select id=\"fUsrRole\" class=\"select\">\n          <option value=\"Pemilik\" " + (ex && ex.role === 'Pemilik' ? 'selected' : '') + ">Pemilik / Administrator (Akses PenuhSemua Menu & Edit/Delete)</option>\n          <option value=\"Kasir\" " + (!ex || ex.role === 'Kasir' ? 'selected' : '') + ">Kasir (Hanya Kasir, Produk, Pelanggan/Sales & Laporan; Tanpa Edit/Delete)</option>\n        </select>\n      </div>\n    </div>\n  "));
+  document.getElementById('crudModalBody').innerHTML = (sanitizeKasirMarkup("\n    <div style=\"display:grid;grid-template-columns:1fr 1fr;gap:10px;\">\n      <div class=\"field-group\">\n        <label class=\"field-label\">Username Login</label>\n        <input type=\"text\" id=\"fUsrName\" class=\"input mono\" required placeholder=\"huruf kecil, min. 3 karakter\" value=\"" + (ex ? ex.username : '') + "\" " + (ex ? 'readonly' : '') + ">\n      </div>\n      <div class=\"field-group\">\n        <label class=\"field-label\">Nama Lengkap</label>\n        <input type=\"text\" id=\"fUsrFull\" class=\"input\" required value=\"" + (ex ? ex.namaLengkap : '') + "\">\n      </div>\n      <div class=\"field-group\">\n        <label class=\"field-label\">" + (ex ? 'Password Baru (Opsional)' : 'Password (Min. 12 Karakter)') + "</label>\n        <input type=\"password\" id=\"fUsrPass\" class=\"input mono\" " + (ex ? '' : 'required') + " minlength=\"12\" placeholder=\"" + (ex ? 'Kosongkan jika tidak diubah' : 'Minimal 12 karakter') + "\" value=\"\">\n      </div>\n      <div class=\"field-group\">\n        <label class=\"field-label\">PIN Cepat Kasir (6–12 Digit, Opsional)</label>\n        <input type=\"password\" id=\"fUsrPin\" class=\"input mono\" inputmode=\"numeric\" placeholder=\"Kosongkan jika tidak diubah\" value=\"\">\n      </div>\n      <div class=\"field-group\" style=\"grid-column:span 2;\">\n        <label class=\"field-label\">Level Hak Akses (Role)</label>\n        <select id=\"fUsrRole\" class=\"select\">\n          <option value=\"Pemilik\" " + (ex && (ex.role === 'Pemilik' || ex.role === 'Administrator') ? 'selected' : '') + ">Pemilik (Akses Penuh Semua Menu &amp; Edit/Delete)</option>\n          <option value=\"Kasir\" " + (!ex || ex.role === 'Kasir' ? 'selected' : '') + ">Kasir (Kasir POS, Pelanggan &amp; Laporan; Tanpa Menu Rahasia/Edit/Delete)</option>\n        </select>\n      </div>\n    </div>\n  "));
   document.getElementById('crudFormModal').classList.add('open');
 }
 
@@ -2783,18 +2914,28 @@ function handleCrudFormSubmit(e) {
         renderSummaryDashboard();
       } else if (ctx.type === 'USER_ACCOUNT') {
         const username = document.getElementById('fUsrName').value.trim();
-        const obj = {
+        const passVal = document.getElementById('fUsrPass').value.trim();
+        const pinVal = document.getElementById('fUsrPin').value.trim();
+        const roleVal = document.getElementById('fUsrRole').value;
+        if ((!ctx.isEdit && !passVal) || (passVal && passVal.length < 12)) {
+          showToast('⚠️ Password minimal 12 karakter.');
+          return;
+        }
+        if (pinVal && !/^\d{6,12}$/.test(pinVal)) {
+          showToast('⚠️ PIN harus berupa 6–12 digit angka.');
+          return;
+        }
+        const safeUser = {
           username,
           namaLengkap: document.getElementById('fUsrFull').value.trim(),
-          password: document.getElementById('fUsrPass').value.trim(),
-          pin: document.getElementById('fUsrPin').value.trim(),
-          role: document.getElementById('fUsrRole').value,
+          role: roleVal,
           updatedAt: formatDateTimeNow()
         };
         const idx = appState.users.findIndex(u => u.username === username);
-        if (idx >= 0) appState.users[idx] = obj;
-        else appState.users.push(obj);
+        if (idx >= 0) appState.users[idx] = Object.assign(appState.users[idx], safeUser);
+        else appState.users.push(safeUser);
         renderUsersAndLogs();
+        var userApiPayload = Object.assign({}, safeUser, { password: passVal, pin: pinVal });
       }
 
       saveState();
@@ -2809,12 +2950,25 @@ function handleCrudFormSubmit(e) {
       else if (ctx.type === 'TRANSACTION') latestRec = appState.transactions.find(function(x){ return x.noNota === ctx.key; });
       else if (ctx.type === 'EXPENSE') latestRec = appState.operationalExpenses.find(function(x){ return x.id === document.getElementById('fExpId').value.trim(); });
       else if (ctx.type === 'RECEIVABLE') latestRec = appState.receivables.find(function(x){ return x.id === document.getElementById('fRecId').value.trim(); });
-      else if (ctx.type === 'USER_ACCOUNT') latestRec = appState.users.find(function(x){ return x.username === document.getElementById('fUsrName').value.trim(); });
+      else if (ctx.type === 'USER_ACCOUNT') latestRec = userApiPayload;
       if (latestRec) {
-        callGasBackend('saveCrudRecordV91', { type: ctx.type, isEdit: ctx.isEdit, record: latestRec, username: activeUname });
+        showToast('⏳ Menyimpan ke Supabase...');
+        callGasBackend('saveCrudRecordV91', { type: ctx.type, isEdit: ctx.isEdit, record: latestRec, username: activeUname }, function(res) {
+          if (res && res.status === 'success') {
+            closeModal('crudFormModal');
+            initGasCloudBootstrap();
+            showToast('✅ Data berhasil disimpan & disinkronkan!');
+          } else {
+            showToast('⚠️ ' + ((res && res.message) || 'Gagal menyimpan data ke server.'));
+            initGasCloudBootstrap();
+          }
+        }, function() {
+          showToast('⚠️ Koneksi terputus saat menyimpan data.');
+          initGasCloudBootstrap();
+        });
+      } else {
+        closeModal('crudFormModal');
       }
-      closeModal('crudFormModal');
-      showToast('Data berhasil disimpan & disinkronkan!');
     }
   );
 }
@@ -3543,8 +3697,8 @@ function executePayReceivableSubmit() {
   if (!Array.isArray(r.riwayatCicilan)) r.riwayatCicilan = [];
   r.riwayatCicilan.push({ tanggal: nowStr, nominal: payAmt, metode: method, catatan: note });
 
-  // Catat juga ke Pendataan Pembayaran Manual agar muncul di rekap mutasi
-  appState.paymentGatewayLogs.unshift({
+  // Catat juga ke Pendataan Pembayaran Manual agar muncul di rekap mutasi & tersimpan di Supabase
+  const paymentLogEntry = {
     idPg: 'PG-PIU-' + getTodayCompactStr() + '-' + String(appState.paymentGatewayLogs.length + 1).padStart(3, '0'),
     noNota: r.noNota + ' (Bayar Piutang)',
     waktu: nowStr,
@@ -3556,19 +3710,32 @@ function executePayReceivableSubmit() {
     nominalTagihan: payAmt,
     biayaMdr: 0,
     nominalBersih: payAmt,
-    status: 'TERVERIFIKASI',
+    status: method === 'Tunai' ? 'TERVERIFIKASI' : 'PENDING',
     namaSales: (appState.currentUser && appState.currentUser.namaLengkap) || 'Kasir'
-  });
+  };
+  appState.paymentGatewayLogs.unshift(paymentLogEntry);
 
   saveState();
-  callGasBackend('saveCrudRecordV91', { type: 'RECEIVABLE', isEdit: true, record: r, username: (appState.currentUser && appState.currentUser.username) || 'KASIR' });
-  addActivityLog('PAY_RECEIVABLE', r.id, 'Pembayaran piutang ' + r.namaPelanggan + ' sebesar ' + formatRp(payAmt) + ' (' + method + ')');
-  closeModal('payReceivableModal');
-  renderReceivablesTable();
-  renderDailyClosingPanel();
-  renderFinManualPayTable();
-  renderSummaryDashboard();
-  showToast('✅ Pembayaran piutang ' + formatRp(payAmt) + ' berhasil dicatat! Status: ' + r.status);
+  callGasBackend('saveCrudRecordV91', {
+    type: 'RECEIVABLE',
+    isEdit: true,
+    record: r,
+    paymentLog: paymentLogEntry,
+    username: (appState.currentUser && appState.currentUser.username) || 'KASIR'
+  }, function(res) {
+    if (res && res.status === 'success') {
+      addActivityLog('PAY_RECEIVABLE', r.id, 'Pembayaran piutang ' + r.namaPelanggan + ' sebesar ' + formatRp(payAmt) + ' (' + method + ')');
+      closeModal('payReceivableModal');
+      initGasCloudBootstrap();
+      showToast('✅ Pembayaran piutang ' + formatRp(payAmt) + ' berhasil disimpan! Status: ' + r.status);
+    } else {
+      showToast('⚠️ ' + ((res && res.message) || 'Gagal menyimpan pembayaran piutang.'));
+      initGasCloudBootstrap();
+    }
+  }, function() {
+    showToast('⚠️ Koneksi terputus saat menyimpan pembayaran piutang.');
+    initGasCloudBootstrap();
+  });
 }
 
 function sendWaReceivableReminder(recId) {
@@ -3961,7 +4128,16 @@ function handleUploadCustomQrisImage(e) {
       ensurePaymentGatewayDefaults();
       appState.settings.paymentGateway.customQrisImageDataUrl = compressedDataUrl;
       saveState();
-      showToast('Gambar QRIS resmi toko dikompresi ringan & berhasil disimpan!');
+      callGasBackend('saveAppSettingsV91', {
+        settings: appState.settings,
+        username: (appState.currentUser && appState.currentUser.username) || 'prassetiosh'
+      }, function(res) {
+        if (res && res.status === 'success') {
+          showToast('✅ Gambar QRIS resmi toko dikompresi & tersimpan ke cloud!');
+        } else {
+          showToast('⚠️ Gambar QRIS gagal disimpan ke cloud.');
+        }
+      });
     };
     img.src = evt.target.result;
   };
@@ -3973,6 +4149,10 @@ function clearCustomQrisImage() {
   ensurePaymentGatewayDefaults();
   appState.settings.paymentGateway.customQrisImageDataUrl = '';
   saveState();
+  callGasBackend('saveAppSettingsV91', {
+    settings: appState.settings,
+    username: (appState.currentUser && appState.currentUser.username) || 'prassetiosh'
+  });
   showToast('Gambar QRIS direset ke Generator QRIS Dinamis EMVCo.');
 }
 
@@ -4934,6 +5114,7 @@ function initGasCloudBootstrap(done) {
       if (d.configMap.PG_UNIQUE_CODE) pg.useUniqueCode = d.configMap.PG_UNIQUE_CODE === 'TRUE';
       if (d.configMap.PG_API_MERCHANT_ID) pg.apiMerchantId = d.configMap.PG_API_MERCHANT_ID;
       if (d.configMap.PG_API_CLIENT_KEY) pg.apiClientKey = d.configMap.PG_API_CLIENT_KEY;
+      if (d.configMap.PG_CUSTOM_QRIS_IMAGE !== undefined) pg.customQrisImageDataUrl = d.configMap.PG_CUSTOM_QRIS_IMAGE;
     }
     saveState();
     applyTheme(appState.settings.theme || 'light');
@@ -4945,6 +5126,19 @@ function initGasCloudBootstrap(done) {
     }
     if (done) done(true);
   }, function() { if (done) done(false); });
+}
+
+function syncMasterDataWithCloud(showNotify) {
+  if (!getV91AuthToken()) {
+    if (showNotify) showToast('⚠️ Silakan login terlebih dahulu.');
+    return;
+  }
+  if (showNotify) showToast('⏳ Menyinkronkan data terbaru dari Supabase Cloud...');
+  initGasCloudBootstrap(function(ok) {
+    if (showNotify) {
+      showToast(ok ? '✅ Data berhasil disinkronkan dari Supabase Cloud!' : '⚠️ Gagal menyinkronkan data dari cloud.');
+    }
+  });
 }
 
 // ============================================================================

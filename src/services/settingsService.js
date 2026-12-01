@@ -57,7 +57,8 @@ async function saveAppSettingsV91(payload) {
     ['PG_MDR_PCT', String(pg.mdrPct !== undefined ? pg.mdrPct : 0.7)],
     ['PG_UNIQUE_CODE', pg.useUniqueCode ? 'TRUE' : 'FALSE'],
     ['PG_API_MERCHANT_ID', String(pg.apiMerchantId || '')],
-    ['PG_API_CLIENT_KEY', String(pg.apiClientKey || '')]
+    ['PG_API_CLIENT_KEY', String(pg.apiClientKey || '')],
+    ['PG_CUSTOM_QRIS_IMAGE', typeof pg.customQrisImageDataUrl === 'string' && pg.customQrisImageDataUrl.startsWith('data:image/') ? pg.customQrisImageDataUrl : '']
   ].map(([config_key, config_value]) => ({
     config_key,
     config_value,
