@@ -180,11 +180,14 @@ async function saveCrudRecordV91(payload) {
     const newPassRaw = rec.password && String(rec.password).trim() !== '' ? String(rec.password).trim() : null;
     const newPinRaw = rec.pin && String(rec.pin).trim() !== '' ? String(rec.pin).trim() : null;
 
+    if ((!existing && !newPassRaw) ||
+        (newPassRaw && (newPassRaw.length < 12 || Buffer.byteLength(newPassRaw) > 72)) ||
+        (newPinRaw && !/^\d{6,12}$/.test(newPinRaw))) {
+      return { status: 'error', message: 'Gunakan password 12 karakter atau lebih (maks. 72 byte) dan PIN 6–12 digit.' };
+    }
     const passwordHash = newPassRaw
       ? await bcrypt.hash(newPassRaw, 10)
-      : existing
-      ? existing.password_hash
-      : await bcrypt.hash('kasir123', 10);
+      : existing.password_hash;
 
     const pinHash = newPinRaw
       ? await bcrypt.hash(newPinRaw, 10)
@@ -284,7 +287,11 @@ async function saveCrudRecordV91(payload) {
     );
   } else if (type === 'PAYMENT_MANUAL_VERIFY') {
     const idPg = String(rec.idPg || '').trim();
-    const updateObj = { status: String(rec.status || 'TERVERIFIKASI') };
+    const status = String(rec.status || '');
+    if (!idPg || !['TERVERIFIKASI', 'PENDING'].includes(status)) {
+      return { status: 'error', message: 'Referensi atau status verifikasi tidak valid.' };
+    }
+    const updateObj = { status };
     if (rec.refNo) updateObj.ref_no = String(rec.refNo);
     const { error } = await supabase
       .from('payment_gateway_logs')

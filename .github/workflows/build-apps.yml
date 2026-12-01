@@ -1,0 +1,88 @@
+name: Build aplikasi
+on:
+  workflow_dispatch:
+    inputs:
+      pos_url:
+        description: Origin HTTPS kasir (kosongkan untuk memakai variable POS_URL)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  POS_URL: ${{ inputs.pos_url || vars.POS_URL }}
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, platform: win, ext: exe }
+          - { os: macos-15, platform: mac, ext: dmg }
+          - { os: ubuntu-24.04, platform: linux, ext: AppImage }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: native/desktop/package-lock.json
+      - run: node native/configure.cjs desktop
+      - run: npm ci --prefix native/desktop
+      - run: npm run build --prefix native/desktop -- --${{ matrix.platform }} --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.platform }}
+          path: native/desktop/dist/*.${{ matrix.ext }}
+          if-no-files-found: error
+
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          java-version: 17
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+      - run: node native/configure.cjs android
+      - run: gradle -p native/android-source assembleDebug bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk-debug
+          path: native/android-source/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-aab-unsigned
+          path: native/android-source/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+
+  ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: brew install xcodegen
+      - run: node native/configure.cjs ios
+      - run: cd native/ios-source && xcodegen generate
+      - run: xcodebuild -project native/ios-source/WisataParfumPOS.xcodeproj -scheme WisataParfumPOS -sdk iphonesimulator -configuration Release -derivedDataPath ios-build CODE_SIGNING_ALLOWED=NO build
+      - run: ditto -c -k --keepParent native/ios-source WisataParfumPOS-Xcode.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-xcode-project
+          path: WisataParfumPOS-Xcode.zip
+          if-no-files-found: error

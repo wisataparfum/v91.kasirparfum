@@ -10,15 +10,23 @@ const PORT = Number(process.env.PORT || 3000);
 
 app.use(
   helmet({
-    contentSecurityPolicy: false
+    contentSecurityPolicy: {
+      directives: {
+        scriptSrc: ["'self'"],
+        scriptSrcAttr: ["'unsafe-inline'"],
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+        imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+        connectSrc: ["'self'"],
+        frameSrc: ["'none'"],
+        upgradeInsecureRequests: null
+      }
+    }
   })
 );
 app.use(
   cors({
-    origin: process.env.CORS_ORIGIN === '*' || !process.env.CORS_ORIGIN
-      ? true
-      : process.env.CORS_ORIGIN.split(','),
-    credentials: true
+    origin: (process.env.CORS_ORIGIN || '').split(',').map(origin => origin.trim()).filter(origin => /^https?:\/\//.test(origin))
   })
 );
 app.use(express.json({ limit: '15mb' }));
@@ -34,14 +42,19 @@ app.get('/health', (_req, res) => {
   });
 });
 
-app.use('/api', apiRoutes);
+app.disable('x-powered-by');
+if (process.env.VERCEL) app.set('trust proxy', 1);
+app.use('/api', (_req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+}, apiRoutes);
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
 app.use((err, _req, res, _next) => {
   console.error('[ServerError]', err);
   res.status(500).json({
     status: 'error',
-    message: err && err.message ? err.message : 'Terjadi kesalahan internal pada server.'
+    message: 'Terjadi kesalahan internal pada server.'
   });
 });
 

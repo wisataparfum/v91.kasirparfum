@@ -186,18 +186,14 @@ async function sendWhatsAppAutoV91(payload) {
   else if (targetPhone.startsWith('8')) targetPhone = '62' + targetPhone;
 
   const message = String((payload && payload.message) || '');
-  const gatewayUrl =
-    String((payload && payload.gatewayUrl) || '').trim() ||
-    (await getSecretConfig('WA_GATEWAY_URL'));
-  const gatewayToken =
-    String((payload && payload.gatewayToken) || '').trim() ||
-    (await getSecretConfig('WA_GATEWAY_TOKEN'));
+  const gatewayUrl = (process.env.WA_GATEWAY_URL || '').trim();
+  const gatewayToken = process.env.WA_GATEWAY_TOKEN || '';
 
   if (!targetPhone || targetPhone.length < 9 || !message) {
     return { status: 'error', message: 'Nomor WhatsApp tujuan tidak valid atau pesan kosong.' };
   }
 
-  if (gatewayUrl && (gatewayUrl.startsWith('https://') || gatewayUrl.startsWith('http://'))) {
+  if (gatewayUrl && gatewayUrl.startsWith('https://')) {
     try {
       const headers = { 'Content-Type': 'application/json' };
       if (gatewayToken) {
@@ -205,6 +201,8 @@ async function sendWhatsAppAutoV91(payload) {
       }
 
       const res = await fetch(gatewayUrl, {
+        redirect: 'error',
+        signal: AbortSignal.timeout(10000),
         method: 'POST',
         headers,
         body: JSON.stringify({
@@ -239,7 +237,7 @@ async function sendWhatsAppAutoV91(payload) {
           status: 'error',
           mode: 'API_GATEWAY',
           httpCode: res.status,
-          message: `WhatsApp Gateway menolak pengiriman: ${reason}`
+          message: 'Gateway WhatsApp menolak pengiriman.'
         };
       }
 

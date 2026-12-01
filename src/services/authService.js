@@ -11,7 +11,7 @@ async function verifySecret(input, stored) {
   if (stored.startsWith('$2a$') || stored.startsWith('$2b$') || stored.startsWith('$2y$')) {
     return bcrypt.compare(input, stored);
   }
-  return stored === input;
+  return false;
 }
 
 /**
@@ -21,7 +21,7 @@ async function authenticateUserV91(payload) {
   const uname = String((payload && payload.username) || '').trim().toLowerCase();
   const pass = String((payload && payload.password) || '').trim();
 
-  if (!uname || !pass) {
+  if (!uname || uname.length > 64 || !pass || Buffer.byteLength(pass) > 72) {
     return { status: 'error', message: 'Username dan Password/PIN wajib diisi.' };
   }
 
@@ -30,7 +30,7 @@ async function authenticateUserV91(payload) {
     .select('username, password_hash, pin_hash, role, nama_lengkap');
 
   if (error) {
-    return { status: 'error', message: 'Gagal memproses login: ' + error.message };
+    return { status: 'error', message: 'Gagal memproses login.' };
   }
 
   const matched = (users || []).find(
@@ -42,7 +42,9 @@ async function authenticateUserV91(payload) {
   }
 
   const passOk = await verifySecret(pass, matched.password_hash);
-  const pinOk = matched.pin_hash ? await verifySecret(pass, matched.pin_hash) : false;
+  const pinOk = !passOk && matched.role === 'Kasir' && /^\d{6,12}$/.test(pass) && matched.pin_hash
+    ? await verifySecret(pass, matched.pin_hash)
+    : false;
 
   if (!passOk && !pinOk) {
     return { status: 'error', message: 'Username atau Password/PIN tidak sesuai.' };

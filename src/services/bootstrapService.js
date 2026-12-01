@@ -26,6 +26,16 @@ async function fetchAllRows(tableName, orderByCol = null, ascending = true) {
 }
 
 /**
+ * Helper normalisasi array items transaksi/arsip (sembunyikan field sensitif untuk non-Pemilik)
+ */
+function receiptItems(items, includeAll = false) {
+  if (!Array.isArray(items)) return [];
+  if (includeAll) return items;
+  return items.map(({ kodeProduk, namaProduk, kategori, idVarian, namaVarian, qty, volumeMl, hargaSatuan, subtotal }) =>
+    ({ kodeProduk, namaProduk, kategori, idVarian, namaVarian, qty, volumeMl, hargaSatuan, subtotal }));
+}
+
+/**
  * 0. BOOTSTRAP & SINKRONISASI DATA AWAL DARI 15 TABEL SUPABASE KE FRONTEND
  * (Setara getAppBootstrapDataV91 di code.gs — format JSON 100% identik)
  */
@@ -180,7 +190,7 @@ async function getAppBootstrapDataV91(currentUser = null) {
     emailPelanggan: tr.email_pelanggan || '',
     kodeSales: tr.kode_sales || 'SLS-001',
     namaSales: tr.nama_sales || 'Kasir',
-    items: Array.isArray(tr.items) ? tr.items : [],
+    items: receiptItems(tr.items, isOwner),
     totalQty: Number(tr.total_qty) || 0,
     totalMl: Number(tr.total_ml) || 0,
     subtotal: Number(tr.subtotal) || 0,
@@ -209,7 +219,7 @@ async function getAppBootstrapDataV91(currentUser = null) {
     emailPelanggan: ar.email_pelanggan || '',
     kodeSales: ar.kode_sales || 'SLS-001',
     namaSales: ar.nama_sales || 'Kasir',
-    items: Array.isArray(ar.items) ? ar.items : [],
+    items: receiptItems(ar.items, isOwner),
     totalQty: Number(ar.total_qty) || 0,
     totalMl: Number(ar.total_ml) || 0,
     subtotal: Number(ar.subtotal) || 0,
@@ -345,8 +355,8 @@ async function getAppBootstrapDataV91(currentUser = null) {
       operationalExpenses: expensesList,
       receivables: receivablesList,
       dailyClosings: closingsList,
-      users: usersSafeList,
-      activityLogs: logsList,
+      users: isOwner ? usersSafeList : [],
+      activityLogs: isOwner ? logsList : [],
       configMap
     }
   };
@@ -488,7 +498,7 @@ async function syncFullMasterToSheetV91(payload) {
       email_pelanggan: String(tr.emailPelanggan || ''),
       kode_sales: String(tr.kodeSales || 'SLS-001'),
       nama_sales: String(tr.namaSales || 'Kasir'),
-      items: Array.isArray(tr.items) ? tr.items : [],
+      items: receiptItems(tr.items),
       total_qty: Number(tr.totalQty || 0),
       total_ml: Number(tr.totalMl || 0),
       subtotal: Number(tr.subtotal || 0),
@@ -598,7 +608,7 @@ async function syncFullMasterToSheetV91(payload) {
 /**
  * 2. SERVER-SIDE PAGINATION & FILTERING (Setara querySheetPaginatedV91 di code.gs)
  */
-async function querySheetPaginatedV91(params) {
+async function querySheetPaginatedV91(params, user) {
   const sheetToTable = {
     Products: 'products',
     Price_Variants: 'price_variants',
@@ -616,8 +626,10 @@ async function querySheetPaginatedV91(params) {
   };
 
   const sheetName = String((params && params.sheetName) || 'Products');
-  const tableName = sheetToTable[sheetName] || sheetName;
-  const query = String((params && params.query) || '').trim().toLowerCase();
+  const tableName = Object.hasOwn(sheetToTable, sheetName) ? sheetToTable[sheetName] : null;
+  const isOwner = ['Pemilik', 'Administrator'].includes(user && user.role);
+  if (!tableName || !isOwner) return { status: 'error', message: 'Query tabel hanya tersedia untuk Pemilik.' };
+  const query = String((params && params.query) || '').trim().toLowerCase().slice(0, 100).replace(/[,().%_*\x22\x5c]/g, ' ');
   const category = String((params && params.category) || 'ALL').trim().toUpperCase();
   const gender = String((params && params.gender) || 'ALL').trim();
   const offset = Math.max(0, parseInt((params && params.offset) || 0, 10));

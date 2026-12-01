@@ -1,7 +1,12 @@
 const jwt = require('jsonwebtoken');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'v91-kasirparfum-dev-secret-change-in-production';
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '12h';
+const JWT_SECRET = process.env.JWT_SECRET || '';
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '4h';
+
+function getSigningKey() {
+  if (Buffer.byteLength(JWT_SECRET) < 32) throw new Error('JWT_SECRET belum dikonfigurasi.');
+  return JWT_SECRET;
+}
 
 function signUserToken(user) {
   return jwt.sign(
@@ -10,8 +15,8 @@ function signUserToken(user) {
       role: user.role,
       namaLengkap: user.namaLengkap
     },
-    JWT_SECRET,
-    { expiresIn: JWT_EXPIRES_IN }
+    getSigningKey(),
+    { expiresIn: JWT_EXPIRES_IN, algorithm: 'HS256', issuer: 'kasirparfum-v91' }
   );
 }
 
@@ -25,7 +30,7 @@ function requireAuth(req, res, next) {
     return res.status(401).json({ status: 'error', message: 'Akses ditolak. Silakan login terlebih dahulu.' });
   }
   try {
-    req.user = jwt.verify(token, JWT_SECRET);
+    req.user = jwt.verify(token, getSigningKey(), { algorithms: ['HS256'], issuer: 'kasirparfum-v91' });
     return next();
   } catch (err) {
     return res.status(401).json({ status: 'error', message: 'Sesi login tidak valid atau telah kedaluwarsa.' });
@@ -40,7 +45,7 @@ function optionalAuth(req, res, next) {
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
   if (token) {
     try {
-      req.user = jwt.verify(token, JWT_SECRET);
+      req.user = jwt.verify(token, getSigningKey(), { algorithms: ['HS256'], issuer: 'kasirparfum-v91' });
     } catch (_) {
       req.user = null;
     }

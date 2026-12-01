@@ -1,0 +1,19 @@
+name: WisataParfumPOS
+options:
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  WisataParfumPOS:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: id.wisataparfum.pos
+        MARKETING_VERSION: "2.0.0"
+        CURRENT_PROJECT_VERSION: 2
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Wisata Parfum POS
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: "5.0"

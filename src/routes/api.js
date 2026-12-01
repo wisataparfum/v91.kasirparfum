@@ -1,4 +1,5 @@
 const express = require('express');
+const { rateLimit } = require('express-rate-limit');
 const { requireAuth, optionalAuth, requireOwner } = require('../middleware/auth');
 const { authenticateUserV91 } = require('../services/authService');
 const {
@@ -9,8 +10,7 @@ const {
 const {
   savePosTransactionV91,
   updateBulkStockV91,
-  archiveTransactionsV91,
-  handlePaymentGatewayWebhook
+  archiveTransactionsV91
 } = require('../services/posService');
 const { saveCrudRecordV91, deleteCrudRecordV91 } = require('../services/crudService');
 const { saveAppSettingsV91 } = require('../services/settingsService');
@@ -21,6 +21,13 @@ const {
 } = require('../services/notificationService');
 
 const router = express.Router();
+const limitLogin = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { status: 'error', message: 'Terlalu banyak percobaan login. Coba lagi dalam 15 menit.' }
+});
 
 // Helper RBAC untuk tipe CRUD yang hanya boleh diakses Pemilik
 const OWNER_ONLY_CRUD_SAVE_TYPES = new Set([
@@ -57,7 +64,7 @@ function checkCrudSavePermission(req, res, next) {
 // ============================================================================
 
 // Login (Password atau PIN) -> mengembalikan { status, user, token }
-router.post('/auth/login', async (req, res, next) => {
+router.post(['/auth/login', '/rpc/authenticateUserV91'], limitLogin, async (req, res, next) => {
   try {
     const result = await authenticateUserV91(req.body);
     return res.status(result.status === 'success' ? 200 : 401).json(result);
@@ -67,7 +74,7 @@ router.post('/auth/login', async (req, res, next) => {
 });
 
 // Bootstrap 15 tabel (opsional auth: jika Pemilik login, data privacy & HPP ikut dimuat)
-router.get('/bootstrap', optionalAuth, async (req, res, next) => {
+router.get('/bootstrap', requireAuth, async (req, res, next) => {
   try {
     const result = await getAppBootstrapDataV91(req.user || null);
     return res.json(result);
@@ -92,7 +99,7 @@ router.post('/sync/master', requireAuth, requireOwner, async (req, res, next) =>
 // Query Paginated Server-Side
 router.post('/query/paginated', requireAuth, async (req, res, next) => {
   try {
-    const result = await querySheetPaginatedV91(req.body);
+    const result = await querySheetPaginatedV91(req.body, req.user);
     return res.json(result);
   } catch (err) {
     return next(err);
@@ -211,13 +218,8 @@ router.post('/whatsapp/send-auto', requireAuth, async (req, res, next) => {
 });
 
 // Webhook Payment Gateway (Midtrans / Xendit / Tripay / Duitku — Publik untuk callback server PG)
-router.post('/webhook/payment-gateway', async (req, res, next) => {
-  try {
-    const result = await handlePaymentGatewayWebhook(req.body);
-    return res.json(result);
-  } catch (err) {
-    return next(err);
-  }
+router.post('/webhook/payment-gateway', (_req, res) => {
+  res.status(503).json({ status: 'error', message: 'Verifikasi pembayaran otomatis belum dikonfigurasi. Gunakan verifikasi manual.' });
 });
 
 // ============================================================================
@@ -228,16 +230,6 @@ router.post('/rpc/:funcName', optionalAuth, async (req, res, next) => {
   try {
     const { funcName } = req.params;
     const payload = req.body || {};
-
-    if (funcName === 'authenticateUserV91') {
-      const result = await authenticateUserV91(payload);
-      return res.status(result.status === 'success' ? 200 : 401).json(result);
-    }
-
-    if (funcName === 'getAppBootstrapDataV91') {
-      const result = await getAppBootstrapDataV91(req.user || null);
-      return res.json(result);
-    }
 
     // Semua fungsi mutasi/query lain wajib autentikasi JWT
     if (!req.user) {
@@ -261,10 +253,12 @@ router.post('/rpc/:funcName', optionalAuth, async (req, res, next) => {
     const enrichedPayload = { ...payload, username: req.user.username };
 
     switch (funcName) {
+      case 'getAppBootstrapDataV91':
+        return res.json(await getAppBootstrapDataV91(req.user));
       case 'syncFullMasterToSheetV91':
         return res.json(await syncFullMasterToSheetV91(enrichedPayload));
       case 'querySheetPaginatedV91':
-        return res.json(await querySheetPaginatedV91(enrichedPayload));
+        return res.json(await querySheetPaginatedV91(enrichedPayload, req.user));
       case 'savePosTransactionV91':
         return res.json(await savePosTransactionV91(enrichedPayload));
       case 'saveCrudRecordV91':

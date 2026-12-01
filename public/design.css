@@ -1,0 +1,62 @@
+html[data-theme="light"] {
+  --bg-page: #f2f4ef;
+  --bg-header: linear-gradient(135deg, #12352f, #205047);
+  --bg-subtle: #f3f6f1;
+  --bg-soft-accent: #e7f1ec;
+  --bg-soft-secondary: #f8efdf;
+  --text-main: #1b2e28;
+  --text-secondary: #435a51;
+  --text-muted: #526961;
+  --primary: #226451;
+  --primary-hover: #184c3e;
+  --primary-light: #deeee5;
+  --accent: #23604e;
+  --accent-light: #dcece4;
+  --border-color: #dbe4dc;
+  --border-strong: #c9d6cd;
+  --table-head-bg: #edf3ed;
+  --table-foot-bg: #e7f1ec;
+}
+html[data-theme="dark"] {
+  --bg-page: #101a17;
+  --bg-surface: #172722;
+  --bg-header: linear-gradient(135deg, #102b24, #20483e);
+  --bg-subtle: #1c3029;
+  --primary: #27745d;
+  --primary-hover: #225f4e;
+  --accent: #93d7ba;
+  --text-muted: #a1baaf;
+  --border-color: #30453d;
+  --border-strong: #3b544a;
+}
+.auth-gate-screen {
+  min-height: 100dvh;
+  background: radial-gradient(ellipse at 85% 5%, #cddecd65, transparent 54%),
+              radial-gradient(ellipse at 10% 95%, #cfa96830, transparent 42%),
+              var(--bg-page);
+}
+.auth-gate-card { border-top: 0; border-radius: 22px; }
+.auth-gate-top { padding: 32px 24px 25px; }
+.login-logo { display: block; margin: 0 auto 12px; }
+.login-heading { font-size: clamp(25px, 5vw, 31px); line-height: 1.2; letter-spacing: -0.04em; }
+.auth-gate-top p { color: #e3eee8; }
+.auth-gate-body { padding: 26px; }
+.brand-logo-svg { border-radius: 12px; }
+.btn, .nav-btn { min-height: 36px; }
+.btn:focus-visible, .nav-btn:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 2px solid #bf8b45;
+  outline-offset: 2px;
+}
+.thermal-settings { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--border-color); border-radius: 12px; }
+.thermal-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#thermal-status { color: var(--text-secondary); }
+@media print {
+  #printAreaRoot .receipt-58mm-print { width: 48mm !important; max-width: 48mm !important; padding: 1mm !important; overflow-wrap: anywhere; }
+  #printAreaRoot .receipt-80mm-print { width: 72mm !important; max-width: 72mm !important; }
+}
+.auth-theme-section > .btn-gold {
+  background: #f8f2e8;
+  color: #624b2b;
+  border-color: #dac6a6;
+  box-shadow: none;
+}

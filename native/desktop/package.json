@@ -1,0 +1,44 @@
+{
+  "name": "wisata-parfum-pos",
+  "version": "2.0.0",
+  "description": "Wisata Parfum POS desktop",
+  "author": "Wisata Parfum",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "build": "electron-builder"
+  },
+  "build": {
+    "appId": "id.wisataparfum.pos",
+    "productName": "Wisata Parfum POS",
+    "files": [
+      "main.cjs",
+      "config.json",
+      "icon.png"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "icon.png"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "icon.png",
+      "identity": null
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "icon.png",
+      "category": "Office",
+      "syncDesktopName": true
+    },
+    "publish": null
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "overrides": {
+    "minimatch": "11.0.10"
+  },
+  "desktopName": "id.wisataparfum.pos.desktop"
+}

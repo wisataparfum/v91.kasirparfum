@@ -1,5 +1,4 @@
 const { supabase } = require('../config/supabase');
-const { appendActivityLog } = require('../utils/activityLogger');
 
 /**
  * 5. SIMPAN TRANSAKSI PENJUALAN BARU & LOG PAYMENT GATEWAY (ATOMIC RPC)
@@ -48,48 +47,8 @@ async function archiveTransactionsV91(payload) {
   return data;
 }
 
-/**
- * WEBHOOK ENDPOINT OTOMATIS (Midtrans / Xendit / Tripay / Duitku)
- * (Setara doPost di code.gs)
- */
-async function handlePaymentGatewayWebhook(data) {
-  const orderId = String(
-    (data && (data.order_id || data.external_id || data.merchant_ref || data.noNota)) || ''
-  ).trim();
-  const rawStatus = String((data && (data.transaction_status || data.status)) || 'SETTLED').toUpperCase();
-
-  const settledStatus =
-    ['SETTLEMENT', 'CAPTURE', 'PAID', 'SUCCEEDED', 'SETTLED'].includes(rawStatus)
-      ? 'SETTLED'
-      : ['EXPIRE', 'CANCEL', 'DENY', 'FAILED'].includes(rawStatus)
-      ? 'FAILED'
-      : 'PENDING';
-
-  if (orderId) {
-    await supabase
-      .from('payment_gateway_logs')
-      .update({ status: settledStatus })
-      .or(`no_nota.eq.${orderId},id_pg.eq.${orderId}`);
-
-    await supabase
-      .from('transactions')
-      .update({ pg_status: settledStatus })
-      .or(`no_nota.eq.${orderId},pg_id.eq.${orderId}`);
-
-    await appendActivityLog(
-      'PG_WEBHOOK_UPDATE',
-      'WEBHOOK',
-      orderId,
-      `Status Payment Gateway diperbarui otomatis: ${settledStatus}`
-    );
-  }
-
-  return { status: 'ok', orderId, settledStatus };
-}
-
 module.exports = {
   savePosTransactionV91,
   updateBulkStockV91,
-  archiveTransactionsV91,
-  handlePaymentGatewayWebhook
+  archiveTransactionsV91
 };
