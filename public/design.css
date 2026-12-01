@@ -250,8 +250,8 @@ html[data-theme="dark"] {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--sidebar-muted);
-  padding: 10px 11px 4px;
+  color: rgba(250, 204, 21, 0.78);
+  padding: 7px 11px 3px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -262,14 +262,14 @@ html[data-theme="dark"] {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 9px 12px;
-  min-height: 40px;
+  padding: 7px 11px;
+  min-height: 36px;
   border-radius: 10px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--sidebar-text);
   font-family: inherit;
-  font-size: 12.8px;
+  font-size: 12.4px;
   font-weight: 600;
   cursor: pointer;
   text-align: left;
@@ -412,17 +412,67 @@ html[data-theme="dark"] {
 
 #appProtectedShell.sidebar-collapsed .app-workspace {
   margin-left: 76px;
+  width: calc(100% - 76px);
+  max-width: calc(100% - 76px);
 }
 
 /* WORKSPACE RIGHT OF SIDEBAR */
 .app-workspace {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
+  width: calc(100% - 256px);
+  max-width: calc(100% - 256px);
   margin-left: 256px;
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  transition: margin-left 0.22s ease;
+  overflow-x: hidden;
+  transition: margin-left 0.22s ease, width 0.22s ease, max-width 0.22s ease;
+}
+
+.main-container,
+.page-section,
+.card,
+.field-group,
+.kpi-card,
+.pay-point-card,
+.topbar-title-wrap {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.main-container {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pos-grid {
+  grid-template-columns: minmax(0, 1fr) 390px !important;
+}
+
+.filter-grid {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) !important;
+}
+
+.kpi-grid {
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)) !important;
+}
+
+.pay-point-grid {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important;
+}
+
+@media (max-width: 1120px) {
+  .pos-grid {
+    grid-template-columns: 1fr !important;
+  }
 }
 
 /* SLIM TOP UTILITY BAR */
@@ -705,6 +755,8 @@ html[data-theme="dark"] .stock-empty { color: #F87171; }
   .app-workspace,
   #appProtectedShell.sidebar-collapsed .app-workspace {
     margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
   }
   .app-topbar {
     padding: 9px 12px;
