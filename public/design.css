@@ -152,6 +152,23 @@ html[data-theme="dark"] {
   color: #F6DFAF !important;
 }
 
+.app-header .btn-danger {
+  background: #C53030 !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+.app-header .btn-danger:hover:not(:disabled) {
+  background: #9B2C2C !important;
+}
+
+.select {
+  height: 38px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* REFINED BUTTONS & INTERACTIONS */
 .btn, .nav-btn {
   min-height: 36px;

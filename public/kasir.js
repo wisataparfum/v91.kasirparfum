@@ -242,6 +242,18 @@ function updateRoleUI() {
   }
   document.title = appTitle + ' — Sistem Kasir & Inventaris Parfum';
 
+  const setCount = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setCount('navCountProd', (appState.products || []).length);
+  setCount('countTrxActive', (appState.transactions || []).length);
+  setCount('countTrxArchive', (appState.archives || []).length);
+  setCount('countExpensesBadge', (appState.operationalExpenses || []).length);
+  setCount('countReceivablesBadge', (appState.receivables || []).filter(r => (Number(r.sisaPiutang) || 0) > 0).length);
+  setCount('countManualPayBadge', (appState.paymentGatewayLogs || []).length);
+  setCount('countCustomersBadge', (appState.customers || []).length);
+  setCount('countSalesBadge', (appState.salesStaff || []).length);
+  setCount('countVariantsBadge', (appState.priceVariants || []).length);
+  setCount('countSuppliersBadge', (appState.suppliers || []).length);
+
   // SEMBUNYIKAN MENU KHUSUS PEMILIK JIKA LOGIN KASIR:
   // (Data Privacy, Ekspor Impor, Setting Web/WA/Email, Akses Login)
   document.querySelectorAll('.owner-nav-item').forEach(el => {
@@ -3972,7 +3984,7 @@ function onPosPayMethodChange() {
   } else {
     inlineBox.style.display = 'block';
     if (titleEl) titleEl.textContent = method === 'Piutang' ? '📋 Pendataan Piutang / Tempo Pelanggan' : ('💳 Pendataan Manual: ' + method);
-    if (refInput && !refInput.value) {
+    if (refInput && (!refInput.value || /^(CASH|QRIS|TRF|EWL|EDC|PIU)-\d{8}-/.test(refInput.value.trim()))) {
       refInput.value = generateNextPgRefCode(method);
     }
     if (dueWrap) {
