@@ -170,7 +170,10 @@ async function saveCrudRecordV91(payload) {
     if (error) return { status: 'error', message: error.message };
     await appendActivityLog('EDIT_TRANSACTION', uname, noNota, `Memperbarui transaksi ${noNota}`);
   } else if (type === 'USER_ACCOUNT') {
-    const targetUsername = String(rec.username || '').trim();
+    const targetUsername = String(rec.username || '').trim().toLowerCase();
+    if (!targetUsername || targetUsername.length < 3 || /\s/.test(targetUsername)) {
+      return { status: 'error', message: 'Username minimal 3 karakter tanpa spasi.' };
+    }
     const { data: existing } = await supabase
       .from('admin_users')
       .select('username, password_hash, pin_hash')

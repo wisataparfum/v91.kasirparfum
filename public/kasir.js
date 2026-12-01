@@ -3194,10 +3194,14 @@ function handleCrudFormSubmit(e) {
         renderReceivablesTable();
         renderSummaryDashboard();
       } else if (ctx.type === 'USER_ACCOUNT') {
-        const username = document.getElementById('fUsrName').value.trim();
+        const username = document.getElementById('fUsrName').value.trim().toLowerCase();
         const passVal = document.getElementById('fUsrPass').value.trim();
         const pinVal = document.getElementById('fUsrPin').value.trim();
         const roleVal = document.getElementById('fUsrRole').value;
+        if (!username || username.length < 3 || /\s/.test(username)) {
+          showToast('⚠️ Username minimal 3 karakter dan tanpa spasi.');
+          return;
+        }
         if ((!ctx.isEdit && !passVal) || (passVal && passVal.length < 12)) {
           showToast('⚠️ Password minimal 12 karakter.');
           return;

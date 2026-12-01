@@ -42,7 +42,7 @@ async function authenticateUserV91(payload) {
   }
 
   const passOk = await verifySecret(pass, matched.password_hash);
-  const pinOk = !passOk && matched.role === 'Kasir' && /^\d{6,12}$/.test(pass) && matched.pin_hash
+  const pinOk = !passOk && (matched.role === 'Kasir' || matched.role === 'Admin') && /^\d{6,12}$/.test(pass) && matched.pin_hash
     ? await verifySecret(pass, matched.pin_hash)
     : false;
 

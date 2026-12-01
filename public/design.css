@@ -740,11 +740,11 @@ html[data-theme="dark"] .stock-empty { color: #F87171; }
   margin-bottom: 4px;
 }
 
-/* RESPONSIVE SIDEBAR DRAWER ON TABLET & MOBILE */
+/* RESPONSIVE SIDEBAR DRAWER & COMPACT MOBILE UX */
 @media (max-width: 960px) {
   .app-sidebar {
     transform: translateX(-100%);
-    width: 268px !important;
+    width: 264px !important;
   }
   #appProtectedShell.mobile-sidebar-open .app-sidebar {
     transform: translateX(0);
@@ -759,9 +759,172 @@ html[data-theme="dark"] .stock-empty { color: #F87171; }
     max-width: 100% !important;
   }
   .app-topbar {
-    padding: 9px 12px;
+    min-height: 52px;
+    padding: 7px 11px;
+    gap: 8px;
   }
   .topbar-sub {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-topbar {
+    min-height: 48px;
+    padding: 6px 10px;
+    gap: 6px;
+  }
+  .sidebar-toggle-btn {
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
+    font-size: 15px;
+    border-radius: 8px;
+  }
+  .topbar-page-title {
+    font-size: 13.5px;
+  }
+  .topbar-actions {
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+  .topbar-actions .btn,
+  .topbar-actions .select {
+    min-height: 30px !important;
+    height: 30px !important;
+    padding: 3px 8px !important;
+    font-size: 11px !important;
+    border-radius: 7px !important;
+  }
+  #uxLiveStatusStrip {
+    padding: 5px 10px !important;
+    margin-bottom: 8px !important;
+    font-size: 11px !important;
+    border-radius: 9px !important;
+  }
+  #uxLiveStatusStrip > div:last-child {
+    display: none !important;
+  }
+  .main-container {
+    padding: 8px 9px 114px !important;
+  }
+  .owner-hub-bar {
+    padding: 6px 8px !important;
+    margin-bottom: 8px !important;
+    gap: 5px !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+  }
+  .owner-hub-bar .btn {
+    flex-shrink: 0;
+  }
+  .subtab-bar {
+    gap: 5px !important;
+    margin-bottom: 8px !important;
+    padding-bottom: 2px !important;
+  }
+  .subtab-bar .btn {
+    min-height: 30px !important;
+    padding: 4px 9px !important;
+    font-size: 11px !important;
+  }
+  .card {
+    padding: 10px 11px !important;
+    margin-bottom: 10px !important;
+    border-radius: 12px !important;
+  }
+  .card-header {
+    margin-bottom: 8px !important;
+    padding-bottom: 7px !important;
+    gap: 6px !important;
+  }
+  .card-title {
+    font-size: 13.5px !important;
+  }
+  .card-sub {
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+  }
+  .filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    margin-bottom: 8px !important;
+  }
+  .field-label {
+    font-size: 10.5px !important;
+  }
+  .input, .select {
+    min-height: 34px !important;
+    height: 34px !important;
+    padding: 5px 9px !important;
+    font-size: 12px !important;
+  }
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    margin-bottom: 10px !important;
+  }
+  .kpi-card {
+    padding: 8px 10px !important;
+    border-radius: 10px !important;
+  }
+  .kpi-label {
+    font-size: 9.5px !important;
+  }
+  .kpi-val {
+    font-size: 15px !important;
+    margin: 2px 0 !important;
+  }
+  .kpi-sub {
+    font-size: 10px !important;
+  }
+  .pay-point-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    margin-bottom: 10px !important;
+  }
+  .pay-point-card {
+    padding: 8px 9px !important;
+  }
+  .pay-point-val {
+    font-size: 13.5px !important;
+  }
+  .product-catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+  }
+  .prod-card {
+    padding: 8px !important;
+    border-radius: 10px !important;
+  }
+  .mobile-bottom-nav {
+    padding: 4px 4px !important;
+  }
+  .mob-nav-item {
+    padding: 4px 2px !important;
+    font-size: 10px !important;
+    gap: 2px !important;
+  }
+  .mobile-cart-fab {
+    bottom: 54px !important;
+    left: 8px !important;
+    right: 8px !important;
+    padding: 8px 12px !important;
+    font-size: 12px !important;
+    border-radius: 10px !important;
+  }
+  .modal-box {
+    width: 95vw !important;
+    max-height: 90dvh !important;
+  }
+  .modal-body {
+    padding: 12px !important;
+  }
+}
+
+@media (max-width: 520px) {
+  .topbar-actions #btnCloudSyncMaster,
+  .topbar-actions .btn-gold {
     display: none;
   }
 }
