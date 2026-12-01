@@ -1,6 +1,12 @@
 const express = require('express');
 const { rateLimit } = require('express-rate-limit');
-const { requireAuth, optionalAuth, requireOwner } = require('../middleware/auth');
+const {
+  requireAuth,
+  optionalAuth,
+  requireOwner,
+  setSessionCookie,
+  clearSessionCookie
+} = require('../middleware/auth');
 const { authenticateUserV91 } = require('../services/authService');
 const {
   getAppBootstrapDataV91,
@@ -63,14 +69,35 @@ function checkCrudSavePermission(req, res, next) {
 // 1. ENDPOINT REST STANDAR
 // ============================================================================
 
-// Login (Password atau PIN) -> mengembalikan { status, user, token }
+// Login (Password atau PIN) -> mengembalikan { status, user, token } + set cookie sesi HttpOnly
 router.post(['/auth/login', '/rpc/authenticateUserV91'], limitLogin, async (req, res, next) => {
   try {
     const result = await authenticateUserV91(req.body);
+    if (result.status === 'success' && result.token) {
+      setSessionCookie(req, res, result.token);
+    }
     return res.status(result.status === 'success' ? 200 : 401).json(result);
   } catch (err) {
     return next(err);
   }
+});
+
+// Cek sesi aktif saat halaman di-refresh
+router.get('/auth/me', requireAuth, (req, res) => {
+  return res.json({
+    status: 'success',
+    user: {
+      username: req.user.username,
+      role: req.user.role,
+      namaLengkap: req.user.namaLengkap
+    }
+  });
+});
+
+// Logout eksplisit -> hapus cookie sesi HttpOnly
+router.post('/auth/logout', (req, res) => {
+  clearSessionCookie(req, res);
+  return res.json({ status: 'success' });
 });
 
 // Bootstrap 15 tabel (opsional auth: jika Pemilik login, data privacy & HPP ikut dimuat)

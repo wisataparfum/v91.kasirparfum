@@ -63,6 +63,7 @@ let summaryChart2 = null;
 let activePdfColumns = [];
 let deferredPwaPrompt = null;
 let authToken = '';
+let hasActiveSession = false;
 let checkoutPending = false;
 let lastCheckout = null;
 
@@ -311,10 +312,12 @@ function handleLoginSubmit(e) {
   showToast('Memverifikasi akun…');
   callGasBackend('authenticateUserV91', { username: u, password: p }, function(res) {
     if (res && res.status === 'success' && res.user) {
+      hasActiveSession = true;
       if (res.token) setV91AuthToken(res.token);
       initGasCloudBootstrap(function(loaded) {
         if (loaded) completeUserLoginSession(res.user);
         else {
+          hasActiveSession = false;
           setV91AuthToken('');
           errEl.textContent = 'Data toko gagal dimuat. Periksa koneksi dan coba kembali.';
           errEl.style.display = 'block';
@@ -341,9 +344,14 @@ function handleLogout() {
         waLiveCaptureStream = null;
       }
       addActivityLog('USER_LOGOUT', '-', ("Pengguna keluar dari sesi aktif"));
+      hasActiveSession = false;
       setV91AuthToken('');
-      window.location.reload();
-      showToast('Anda telah keluar. Silakan login kembali untuk mengakses sistem.');
+      try { sessionStorage.removeItem('kasir-active-tab'); } catch (_) {}
+      fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' })
+        .catch(function() {})
+        .finally(function() {
+          window.location.reload();
+        });
     }
   );
 }
@@ -446,6 +454,7 @@ function switchTab(tabId) {
   const isOwnerHubChild = ['privacy', 'paygateway', 'waemail', 'excel', 'settings', 'access'].indexOf(targetSection) !== -1;
 
   currentActiveTab = targetSection;
+  try { sessionStorage.setItem('kasir-active-tab', targetSection); } catch (_) {}
   const activeTopNavKey = isOwnerHubChild ? 'ownerhub' : targetSection;
 
   document.querySelectorAll('.nav-btn').forEach(function(btn) {
@@ -5063,12 +5072,18 @@ function callGasBackend(funcName, payload, onSuccess, onError) {
   }
   fetch(V91_API_BASE + '/rpc/' + encodeURIComponent(funcName), {
     method: 'POST',
+    credentials: 'same-origin',
     headers: headers,
     body: JSON.stringify(payload || {}),
     signal: AbortSignal.timeout(20000)
   })
     .then(function(res) {
-      if (res.status === 401 && token) window.location.reload();
+      if (res.status === 401 && (token || hasActiveSession)) {
+        hasActiveSession = false;
+        setV91AuthToken('');
+        appState.currentUser = null;
+        window.location.reload();
+      }
       return res.json();
     })
     .then(function(data) {
@@ -5080,7 +5095,7 @@ function callGasBackend(funcName, payload, onSuccess, onError) {
 }
 
 function initGasCloudBootstrap(done) {
-  if (!getV91AuthToken()) return;
+  if (!getV91AuthToken() && !hasActiveSession) return;
   callGasBackend('getAppBootstrapDataV91', {}, function(res) {
     if (!res || res.status !== 'success' || !res.data) {
       if (done) done(false);
@@ -5144,7 +5159,7 @@ function initGasCloudBootstrap(done) {
 }
 
 function syncMasterDataWithCloud(showNotify) {
-  if (!getV91AuthToken()) {
+  if (!getV91AuthToken() && !hasActiveSession) {
     if (showNotify) showToast('⚠️ Silakan login terlebih dahulu.');
     return;
   }
@@ -5197,6 +5212,53 @@ function initUxComfortHelpers() {
   });
 }
 
+async function restoreSessionOnBoot() {
+  const gate = document.getElementById('authGateScreen');
+  if (gate) gate.style.display = 'none';
+  try {
+    const res = await fetch(V91_API_BASE + '/auth/me', {
+      method: 'GET',
+      credentials: 'same-origin',
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!res.ok) {
+      updateRoleUI();
+      return;
+    }
+    const data = await res.json();
+    if (!data || data.status !== 'success' || !data.user) {
+      updateRoleUI();
+      return;
+    }
+    hasActiveSession = true;
+    appState.currentUser = {
+      username: data.user.username,
+      role: data.user.role,
+      namaLengkap: data.user.namaLengkap
+    };
+    initGasCloudBootstrap(function(loaded) {
+      if (!loaded) {
+        hasActiveSession = false;
+        appState.currentUser = null;
+        updateRoleUI();
+        return;
+      }
+      let savedTab = '';
+      try { savedTab = sessionStorage.getItem('kasir-active-tab') || ''; } catch (_) {}
+      const allowedTabs = ['summary', 'pos', 'finance', 'products', 'crm', 'privacy', 'paygateway', 'waemail', 'excel', 'settings', 'access'];
+      const ownerOnlyTabs = ['privacy', 'paygateway', 'waemail', 'excel', 'settings', 'access'];
+      let targetTab = allowedTabs.includes(savedTab) ? savedTab : (isOwnerLoggedIn() ? 'summary' : 'pos');
+      if (ownerOnlyTabs.includes(targetTab) && !isOwnerLoggedIn()) {
+        targetTab = 'pos';
+      }
+      updateRoleUI();
+      switchTab(targetTab);
+    });
+  } catch (_) {
+    updateRoleUI();
+  }
+}
+
 window.addEventListener('DOMContentLoaded', function() {
   initMasterData();
   setupPwaInstallability();
@@ -5204,6 +5266,6 @@ window.addEventListener('DOMContentLoaded', function() {
   populatePosDropdowns();
   recalcPosCart();
   loadSettingsToForm();
-  updateRoleUI();
   initUxComfortHelpers();
+  restoreSessionOnBoot();
 });
