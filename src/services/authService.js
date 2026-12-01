@@ -50,8 +50,13 @@ async function authenticateUserV91(payload) {
     return { status: 'error', message: 'Username atau Password/PIN tidak sesuai.' };
   }
 
+  const rawRole = String(matched.role || '').trim();
   const normalizedRole =
-    matched.role === 'Administrator' || matched.role === 'Pemilik' ? 'Pemilik' : 'Kasir';
+    rawRole === 'Administrator' || rawRole === 'Pemilik'
+      ? 'Pemilik'
+      : rawRole === 'Admin'
+      ? 'Admin'
+      : 'Kasir';
 
   const user = {
     username: matched.username,

@@ -3,7 +3,10 @@ const { rateLimit } = require('express-rate-limit');
 const {
   requireAuth,
   optionalAuth,
+  isOwnerRole,
+  isAdminOrOwnerRole,
   requireOwner,
+  requireAdminOrOwner,
   setSessionCookie,
   clearSessionCookie
 } = require('../middleware/auth');
@@ -35,15 +38,18 @@ const limitLogin = rateLimit({
   message: { status: 'error', message: 'Terlalu banyak percobaan login. Coba lagi dalam 15 menit.' }
 });
 
-// Helper RBAC untuk tipe CRUD yang hanya boleh diakses Pemilik
-const OWNER_ONLY_CRUD_SAVE_TYPES = new Set([
-  'PRODUCT',
-  'VARIANT',
+// Helper RBAC 3-Tingkat (Pemilik > Admin > Kasir)
+const OWNER_ONLY_CRUD_TYPES = new Set([
   'PRIVACY',
   'SUPPLIER',
+  'USER_ACCOUNT'
+]);
+
+const ADMIN_OR_OWNER_CRUD_SAVE_TYPES = new Set([
+  'PRODUCT',
+  'VARIANT',
   'SALES',
   'TRANSACTION',
-  'USER_ACCOUNT',
   'PAYMENT_MANUAL_VERIFY'
 ]);
 
@@ -51,16 +57,35 @@ function checkCrudSavePermission(req, res, next) {
   const type = String((req.body && req.body.type) || '').toUpperCase();
   const isEdit = Boolean(req.body && req.body.isEdit);
   const role = req.user && req.user.role;
-  const isOwner = role === 'Pemilik' || role === 'Administrator';
+  const isOwner = isOwnerRole(role);
+  const isAdmin = isAdminOrOwnerRole(role);
 
-  // Kasir hanya boleh tambah CUSTOMER, EXPENSE, RECEIVABLE (atau update cicilan RECEIVABLE), dan DAILY_CLOSING
-  if (!isOwner) {
-    if (OWNER_ONLY_CRUD_SAVE_TYPES.has(type)) {
-      return res.status(403).json({ status: 'error', message: `Akses ditolak. Kelola ${type} khusus untuk Pemilik.` });
+  if (OWNER_ONLY_CRUD_TYPES.has(type) && !isOwner) {
+    return res.status(403).json({ status: 'error', message: `Akses ditolak. Kelola ${type} khusus untuk Pemilik.` });
+  }
+
+  if (!isAdmin) {
+    if (ADMIN_OR_OWNER_CRUD_SAVE_TYPES.has(type)) {
+      return res.status(403).json({ status: 'error', message: `Akses ditolak. Kelola ${type} khusus untuk Admin atau Pemilik.` });
     }
     if ((type === 'CUSTOMER' || type === 'EXPENSE') && isEdit) {
-      return res.status(403).json({ status: 'error', message: `Akses ditolak. Edit ${type} khusus untuk Pemilik.` });
+      return res.status(403).json({ status: 'error', message: `Akses ditolak. Edit ${type} khusus untuk Admin atau Pemilik.` });
     }
+  }
+  return next();
+}
+
+function checkCrudDeletePermission(req, res, next) {
+  const type = String((req.body && req.body.type) || '').toUpperCase();
+  const role = req.user && req.user.role;
+  if (OWNER_ONLY_CRUD_TYPES.has(type)) {
+    if (!isOwnerRole(role)) {
+      return res.status(403).json({ status: 'error', message: `Akses ditolak. Hapus ${type} khusus untuk Pemilik.` });
+    }
+    return next();
+  }
+  if (!isAdminOrOwnerRole(role)) {
+    return res.status(403).json({ status: 'error', message: 'Akses ditolak. Hapus data hanya tersedia untuk Admin atau Pemilik.' });
   }
   return next();
 }
@@ -110,13 +135,17 @@ router.get('/bootstrap', requireAuth, async (req, res, next) => {
   }
 });
 
-// Sync Master Penuh (Khusus Pemilik)
-router.post('/sync/master', requireAuth, requireOwner, async (req, res, next) => {
+// Sync Master Operasional (Admin & Pemilik; data rahasia hanya diproses jika Pemilik)
+router.post('/sync/master', requireAuth, requireAdminOrOwner, async (req, res, next) => {
   try {
-    const result = await syncFullMasterToSheetV91({
-      ...req.body,
-      username: req.user.username
-    });
+    const syncPayload = { ...req.body, username: req.user.username };
+    if (!isOwnerRole(req.user.role)) {
+      delete syncPayload.privacyData;
+      delete syncPayload.suppliers;
+      delete syncPayload.users;
+      delete syncPayload.settings;
+    }
+    const result = await syncFullMasterToSheetV91(syncPayload);
     return res.json(result);
   } catch (err) {
     return next(err);
@@ -159,8 +188,8 @@ router.post('/crud/save', requireAuth, checkCrudSavePermission, async (req, res,
   }
 });
 
-// CRUD Universal Delete + Stock Rollback (Khusus Pemilik)
-router.post('/crud/delete', requireAuth, requireOwner, async (req, res, next) => {
+// CRUD Universal Delete + Stock Rollback (Admin untuk operasional, Pemilik untuk data sensitif)
+router.post('/crud/delete', requireAuth, checkCrudDeletePermission, async (req, res, next) => {
   try {
     const result = await deleteCrudRecordV91({
       ...req.body,
@@ -185,8 +214,8 @@ router.post('/settings', requireAuth, requireOwner, async (req, res, next) => {
   }
 });
 
-// Setting Massal Stok (Khusus Pemilik)
-router.post('/stock/bulk', requireAuth, requireOwner, async (req, res, next) => {
+// Setting Massal Stok (Admin & Pemilik)
+router.post('/stock/bulk', requireAuth, requireAdminOrOwner, async (req, res, next) => {
   try {
     const result = await updateBulkStockV91({
       ...req.body,
@@ -198,8 +227,8 @@ router.post('/stock/bulk', requireAuth, requireOwner, async (req, res, next) => 
   }
 });
 
-// Pengarsipan Transaksi & Buku Baru (Khusus Pemilik)
-router.post('/archives', requireAuth, requireOwner, async (req, res, next) => {
+// Pengarsipan Transaksi & Buku Baru (Admin & Pemilik)
+router.post('/archives', requireAuth, requireAdminOrOwner, async (req, res, next) => {
   try {
     const result = await archiveTransactionsV91({
       ...req.body,
@@ -263,21 +292,32 @@ router.post('/rpc/:funcName', optionalAuth, async (req, res, next) => {
       return res.status(401).json({ status: 'error', message: 'Sesi login diperlukan untuk menjalankan aksi ini.' });
     }
 
-    const isOwner = req.user.role === 'Pemilik' || req.user.role === 'Administrator';
+    const isOwner = isOwnerRole(req.user.role);
+    const isAdminOrOwner = isAdminOrOwnerRole(req.user.role);
     const ownerOnlyFuncs = new Set([
-      'syncFullMasterToSheetV91',
-      'deleteCrudRecordV91',
       'saveAppSettingsV91',
-      'updateBulkStockV91',
-      'archiveTransactionsV91',
       'verifyAndLoginEmailV91'
+    ]);
+    const adminOrOwnerFuncs = new Set([
+      'syncFullMasterToSheetV91',
+      'updateBulkStockV91',
+      'archiveTransactionsV91'
     ]);
 
     if (ownerOnlyFuncs.has(funcName) && !isOwner) {
       return res.status(403).json({ status: 'error', message: 'Akses ditolak. Fitur ini khusus untuk Pemilik.' });
     }
+    if (adminOrOwnerFuncs.has(funcName) && !isAdminOrOwner) {
+      return res.status(403).json({ status: 'error', message: 'Akses ditolak. Fitur ini khusus untuk Admin atau Pemilik.' });
+    }
 
     const enrichedPayload = { ...payload, username: req.user.username };
+    if (funcName === 'syncFullMasterToSheetV91' && !isOwner) {
+      delete enrichedPayload.privacyData;
+      delete enrichedPayload.suppliers;
+      delete enrichedPayload.users;
+      delete enrichedPayload.settings;
+    }
 
     switch (funcName) {
       case 'getAppBootstrapDataV91':
@@ -293,7 +333,9 @@ router.post('/rpc/:funcName', optionalAuth, async (req, res, next) => {
           return res.json(await saveCrudRecordV91(enrichedPayload));
         });
       case 'deleteCrudRecordV91':
-        return res.json(await deleteCrudRecordV91(enrichedPayload));
+        return checkCrudDeletePermission(req, res, async () => {
+          return res.json(await deleteCrudRecordV91(enrichedPayload));
+        });
       case 'saveAppSettingsV91':
         return res.json(await saveAppSettingsV91(enrichedPayload));
       case 'updateBulkStockV91':

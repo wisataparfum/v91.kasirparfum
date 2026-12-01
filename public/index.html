@@ -1354,7 +1354,7 @@ table.data-table thead th {
             <button type="button" class="input-pw-toggle" onclick="togglePasswordVisibility('gatePasswordInput')" title="Tampilkan atau sembunyikan sandi" aria-label="Tampilkan sandi">👁️</button>
           </div>
         </div>
-        <p class="auth-helper-hint">Pemilik masuk dengan password. Kasir dapat masuk menggunakan password atau PIN 6–12 digit.</p>
+        <p class="auth-helper-hint">Pemilik &amp; Admin masuk dengan password. Kasir dapat masuk menggunakan password atau PIN 6–12 digit.</p>
 
         <div id="gateErrorMsg" style="display:none;background:rgba(220,38,38,0.1);border:1px solid rgba(220,38,38,0.3);color:#EF4444;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700;margin-bottom:12px;">
           ⚠️ Username atau Password/PIN tidak valid. Silakan coba kembali.
@@ -1369,11 +1369,11 @@ table.data-table thead th {
         <div class="auth-theme-title">Tema Tampilan</div>
         <div class="auth-theme-grid">
           <button type="button" class="theme-chip-btn" data-theme-btn="light" onclick="applyTheme('light')">
-            <span class="theme-dot" style="background:#B48216;"></span>
+            <span class="theme-dot" style="background:#FACC15;border:1.5px solid #111111;"></span>
             <span>☀️ Mode Terang</span>
           </button>
           <button type="button" class="theme-chip-btn" data-theme-btn="dark" onclick="applyTheme('dark')">
-            <span class="theme-dot" style="background:#171512;border:1.5px solid #D4A437;"></span>
+            <span class="theme-dot" style="background:#09090B;border:1.5px solid #FACC15;"></span>
             <span>🌙 Mode Gelap</span>
           </button>
         </div>
@@ -1426,22 +1426,24 @@ table.data-table thead th {
           <span class="sidebar-label">Pelanggan &amp; Tim</span>
         </button>
 
+        <div class="sidebar-group-label admin-nav-item">Manajemen</div>
+        <button type="button" class="sidebar-nav-btn admin-nav-item" data-tab="paygateway" title="QRIS &amp; Pembayaran" onclick="switchTab('paygateway')">
+          <span class="sidebar-ico">💳</span>
+          <span class="sidebar-label">QRIS &amp; Pembayaran</span>
+        </button>
+        <button type="button" class="sidebar-nav-btn admin-nav-item" data-tab="excel" title="Ekspor &amp; Impor Excel" onclick="switchTab('excel')">
+          <span class="sidebar-ico">📥</span>
+          <span class="sidebar-label">Ekspor &amp; Impor Excel</span>
+        </button>
+
         <div class="sidebar-group-label owner-nav-item">Panel Pemilik</div>
         <button type="button" class="sidebar-nav-btn owner-nav-item" data-tab="privacy" title="Formula, HPP &amp; Pemasok" onclick="switchTab('privacy')">
           <span class="sidebar-ico">🔒</span>
           <span class="sidebar-label">Formula, HPP &amp; Pemasok</span>
         </button>
-        <button type="button" class="sidebar-nav-btn owner-nav-item" data-tab="paygateway" title="QRIS &amp; Pembayaran" onclick="switchTab('paygateway')">
-          <span class="sidebar-ico">💳</span>
-          <span class="sidebar-label">QRIS &amp; Pembayaran</span>
-        </button>
         <button type="button" class="sidebar-nav-btn owner-nav-item" data-tab="waemail" title="Email &amp; WhatsApp" onclick="switchTab('waemail')">
           <span class="sidebar-ico">📡</span>
           <span class="sidebar-label">Email &amp; WhatsApp</span>
-        </button>
-        <button type="button" class="sidebar-nav-btn owner-nav-item" data-tab="excel" title="Ekspor &amp; Impor Excel" onclick="switchTab('excel')">
-          <span class="sidebar-ico">📥</span>
-          <span class="sidebar-label">Ekspor &amp; Impor Excel</span>
         </button>
         <button type="button" class="sidebar-nav-btn owner-nav-item" data-tab="settings" title="Pengaturan Toko" onclick="switchTab('settings')">
           <span class="sidebar-ico">⚙️</span>
@@ -1482,7 +1484,7 @@ table.data-table thead th {
             <option value="dark">🌙 Gelap</option>
           </select>
 
-          <button type="button" class="btn btn-primary btn-sm owner-only-el" id="btnCloudSyncMaster" onclick="syncMasterDataWithCloud(true)" title="Sinkronkan seluruh tabel database ke Supabase Cloud">
+          <button type="button" class="btn btn-primary btn-sm admin-only-el" id="btnCloudSyncMaster" onclick="syncMasterDataWithCloud(true)" title="Sinkronkan seluruh tabel database ke Supabase Cloud">
             ☁️ Sinkron Cloud
           </button>
 
@@ -1508,23 +1510,26 @@ table.data-table thead th {
       </div>
     </div>
 
-    <!-- SUB-MENU PANEL PEMILIK -->
+    <!-- SUB-MENU PANEL MANAJEMEN & PEMILIK (MOBILE) -->
     <div id="ownerHubSubmenuBar" class="owner-hub-bar" style="display:none;">
-      <button type="button" class="btn btn-sm" id="hubBtnPrivacy" onclick="switchTab('privacy')">🔒 Formula, HPP &amp; Pemasok</button>
-      <button type="button" class="btn btn-sm" id="hubBtnPaygateway" onclick="switchTab('paygateway')">💳 QRIS &amp; Pembayaran</button>
-      <button type="button" class="btn btn-sm" id="hubBtnWaemail" onclick="switchTab('waemail')">📡 Email &amp; WhatsApp</button>
-      <button type="button" class="btn btn-sm" id="hubBtnExcel" onclick="switchTab('excel')">📥 Ekspor &amp; Impor Excel</button>
-      <button type="button" class="btn btn-sm" id="hubBtnSettings" onclick="switchTab('settings')">⚙️ Pengaturan Toko</button>
-      <button type="button" class="btn btn-sm" id="hubBtnAccess" onclick="switchTab('access')">🛡️ Pengguna &amp; Log</button>
+      <button type="button" class="btn btn-sm owner-only-el" id="hubBtnPrivacy" onclick="switchTab('privacy')">🔒 Formula, HPP &amp; Pemasok</button>
+      <button type="button" class="btn btn-sm admin-only-el" id="hubBtnPaygateway" onclick="switchTab('paygateway')">💳 QRIS &amp; Pembayaran</button>
+      <button type="button" class="btn btn-sm owner-only-el" id="hubBtnWaemail" onclick="switchTab('waemail')">📡 Email &amp; WhatsApp</button>
+      <button type="button" class="btn btn-sm admin-only-el" id="hubBtnExcel" onclick="switchTab('excel')">📥 Ekspor &amp; Impor Excel</button>
+      <button type="button" class="btn btn-sm owner-only-el" id="hubBtnSettings" onclick="switchTab('settings')">⚙️ Pengaturan Toko</button>
+      <button type="button" class="btn btn-sm owner-only-el" id="hubBtnAccess" onclick="switchTab('access')">🛡️ Pengguna &amp; Log</button>
     </div>
 
     <!-- ===================================================================
-         TAB 1: KASIR PENJUALAN (POS) & ARSIP TRANSAKSI
+         TAB 1: KASIR PENJUALAN (POS), NOTA TERTUNDA & ARSIP TRANSAKSI
          =================================================================== -->
     <section id="sec-pos" class="page-section active">
       <div class="subtab-bar">
         <button type="button" class="btn btn-primary btn-sm" id="subPosInputBtn" onclick="switchPosSubtab('input')">
           🛒 Kasir Penjualan
+        </button>
+        <button type="button" class="btn btn-sm" id="subPosHeldBtn" onclick="switchPosSubtab('held')">
+          ⏸️ Nota Tertunda (<span id="countHeldSales">0</span>)
         </button>
         <button type="button" class="btn btn-sm" id="subPosHistoryBtn" onclick="switchPosSubtab('history')">
           🧾 Riwayat Transaksi (<span id="countTrxActive">0</span>)
@@ -1546,7 +1551,7 @@ table.data-table thead th {
               </div>
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                 <span class="badge badge-pre" id="posShowingCount">0 Produk</span>
-                <button type="button" class="btn btn-gold btn-sm owner-only-el" onclick="openBulkStockModal()">
+                <button type="button" class="btn btn-gold btn-sm admin-only-el" onclick="openBulkStockModal()">
                   📦 Setting Massal Stok
                 </button>
               </div>
@@ -1588,9 +1593,14 @@ table.data-table thead th {
                 <div class="card-title">🧾 Meja Kasir &amp; Keranjang</div>
                 <div class="card-sub mono" id="posDraftInvoiceNo">No. Nota: Otomatis saat simpan</div>
               </div>
-              <button type="button" class="btn btn-danger btn-sm" onclick="confirmClearCart()">
-                Kosongkan
-              </button>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <button type="button" class="btn btn-gold btn-sm" onclick="holdCurrentPosSale()" title="Simpan sementara keranjang ini ke daftar Nota Tertunda">
+                  ⏸️ Tahan Nota
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="confirmClearCart()">
+                  Kosongkan
+                </button>
+              </div>
             </div>
 
             <!-- Pilihan Pelanggan & Sales -->
@@ -1716,6 +1726,38 @@ table.data-table thead th {
         </div>
       </div>
 
+      <!-- SUB-PANEL 1A2: DAFTAR NOTA TERTUNDA (HOLD SALES / ANTREAN KASIR) -->
+      <div id="posSubHeld" style="display:none;">
+        <div class="card card-accent">
+          <div class="card-header">
+            <div>
+              <div class="card-title">⏸️ Daftar Nota Tertunda (Antrean Transaksi)</div>
+              <div class="card-sub">Transaksi yang ditahan sementara tanpa memotong stok. Klik Lanjutkan untuk memanggil kembali ke Meja Kasir.</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="switchPosSubtab('input')">
+              ← Kembali ke Meja Kasir
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID Antrean</th>
+                  <th>Waktu Tahan</th>
+                  <th>Pelanggan</th>
+                  <th>Sales / Kasir</th>
+                  <th>Ringkasan Item</th>
+                  <th>Catatan</th>
+                  <th>Total Tagihan</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="heldSalesTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <!-- SUB-PANEL 1B: RIWAYAT TRANSAKSI AKTIF & PENGARSIPAN DATABASE -->
       <div id="posSubHistory" style="display:none;">
         <div class="card card-accent">
@@ -1728,8 +1770,8 @@ table.data-table thead th {
               <button type="button" class="btn btn-sm" onclick="openPdfReportModal('TRANSACTIONS')">
                 📄 Cetak / Simpan PDF A4
               </button>
-              <button type="button" class="btn btn-gold btn-sm owner-only-el" onclick="openArchiveDatabaseModal()">
-                🗄️ Arsipkan & Buat Database Baru (Khusus Pemilik)
+              <button type="button" class="btn btn-gold btn-sm admin-only-el" onclick="openArchiveDatabaseModal()">
+                🗄️ Arsipkan &amp; Buat Database Baru
               </button>
             </div>
           </div>
@@ -1833,7 +1875,7 @@ table.data-table thead th {
               <button type="button" class="btn btn-sm" onclick="openPdfReportModal('ARCHIVES')">
                 📄 Cetak / Simpan PDF Arsip A4
               </button>
-              <button type="button" class="btn btn-gold btn-sm owner-only-el" onclick="openArchiveDatabaseModal()">
+              <button type="button" class="btn btn-gold btn-sm admin-only-el" onclick="openArchiveDatabaseModal()">
                 + Buat Arsip Periode Baru
               </button>
             </div>
@@ -2107,7 +2149,7 @@ table.data-table thead th {
                   <th>Sumber Dana</th>
                   <th>Nominal (Rp)</th>
                   <th>Dicatat Oleh</th>
-                  <th class="owner-only-el">Aksi (Pemilik)</th>
+                  <th class="admin-only-el">Aksi</th>
                 </tr>
               </thead>
               <tbody id="expensesTbody"></tbody>
@@ -2243,7 +2285,7 @@ table.data-table thead th {
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-sm" onclick="openPdfReportModal('PAYMENT_GATEWAY')">🖨️ Cetak PDF Pembayaran</button>
-              <button type="button" class="btn btn-primary btn-sm owner-only-el" onclick="switchTab('paygateway')">⚙️ Atur QRIS &amp; Rekening (Pemilik)</button>
+              <button type="button" class="btn btn-primary btn-sm admin-only-el" onclick="switchTab('paygateway')">⚙️ Atur QRIS &amp; Rekening (Pemilik)</button>
             </div>
           </div>
           <div class="table-wrap">
@@ -2260,7 +2302,7 @@ table.data-table thead th {
                   <th>No. Ref / Bukti</th>
                   <th>Nominal</th>
                   <th>Status</th>
-                  <th class="owner-only-el">Verifikasi (Pemilik)</th>
+                  <th class="admin-only-el">Verifikasi</th>
                 </tr>
               </thead>
               <tbody id="finManualPayTbody"></tbody>
@@ -2283,7 +2325,7 @@ table.data-table thead th {
         <button type="button" class="btn btn-sm" id="subProdVariantsBtn" onclick="switchProdSubtab('variants')">
           🏷️ Master Varian Ukuran & Harga Jual (<span id="countVariantsBadge">24</span> Varian)
         </button>
-        <button type="button" class="btn btn-gold btn-sm owner-only-el" onclick="openBulkStockModal()">
+        <button type="button" class="btn btn-gold btn-sm admin-only-el" onclick="openBulkStockModal()">
           📦 Setting Massal Stok (Dengan Stok / Tanpa Stok)
         </button>
       </div>
@@ -2299,7 +2341,7 @@ table.data-table thead th {
               <button type="button" class="btn btn-sm" onclick="openPdfReportModal('PRODUCTS')">
                 🖨️ Cetak / Simpan PDF A4
               </button>
-              <button type="button" class="btn btn-primary btn-sm owner-only-el" onclick="openProductModal(null)">
+              <button type="button" class="btn btn-primary btn-sm admin-only-el" onclick="openProductModal(null)">
                 + Tambah Produk Baru
               </button>
             </div>
@@ -2364,7 +2406,7 @@ table.data-table thead th {
                   <th>Status / Stok</th>
                   <th>Harga Jual Dasar/ml</th>
                   <th>Referensi</th>
-                  <th class="owner-only-el">Aksi (Pemilik)</th>
+                  <th class="admin-only-el">Aksi</th>
                 </tr>
               </thead>
               <tbody id="productsTbody"></tbody>
@@ -2387,7 +2429,7 @@ table.data-table thead th {
               <button type="button" class="btn btn-sm" onclick="openPdfReportModal('VARIANTS')">
                 🖨️ Cetak / Simpan PDF A4
               </button>
-              <button type="button" class="btn btn-primary btn-sm owner-only-el" onclick="openVariantModal(null)">
+              <button type="button" class="btn btn-primary btn-sm admin-only-el" onclick="openVariantModal(null)">
                 + Tambah Varian Harga
               </button>
             </div>
@@ -2423,7 +2465,7 @@ table.data-table thead th {
                   <th>Harga Jual Resmi</th>
                   <th>Status</th>
                   <th>Keterangan</th>
-                  <th class="owner-only-el">Aksi (Pemilik)</th>
+                  <th class="admin-only-el">Aksi</th>
                 </tr>
               </thead>
               <tbody id="variantsTbody"></tbody>
@@ -2546,7 +2588,7 @@ table.data-table thead th {
                 <th>Keterangan</th>
                 <th>Integrasi Trx &amp; Belanja</th>
                 <th>Kontak Cepat</th>
-                <th class="owner-only-el">Aksi (Pemilik)</th>
+                <th class="admin-only-el">Aksi</th>
               </tr>
             </thead>
             <tbody id="customersTbody"></tbody>
@@ -2567,7 +2609,7 @@ table.data-table thead th {
             <button type="button" class="btn btn-sm" onclick="openPdfReportModal('SALES')">
               🖨️ Cetak / Simpan PDF A4
             </button>
-            <button type="button" class="btn btn-primary btn-sm owner-only-el" onclick="openSalesModal(null)">
+            <button type="button" class="btn btn-primary btn-sm admin-only-el" onclick="openSalesModal(null)">
               + Tambah Sales / Staf
             </button>
           </div>
@@ -2594,7 +2636,7 @@ table.data-table thead th {
                 <th>Komisi (%)</th>
                 <th>Nominal Komisi</th>
                 <th>Status</th>
-                <th class="owner-only-el">Aksi (Pemilik)</th>
+                <th class="admin-only-el">Aksi</th>
               </tr>
             </thead>
             <tbody id="salesTbody"></tbody>
@@ -3096,8 +3138,8 @@ table.data-table thead th {
             <div class="field-group" style="margin-bottom:8px;">
               <label class="field-label">Template Warna Tampilan Default</label>
               <select id="setDefaultTheme" class="select" onchange="applyTheme(this.value)">
-                <option value="light">☀️ Mode Terang — Ivory &amp; Royal Gold</option>
-                <option value="dark">🌙 Mode Gelap — Obsidian &amp; Gold</option>
+                <option value="light">☀️ Mode Terang — Putih, Hitam &amp; Kuning</option>
+                <option value="dark">🌙 Mode Gelap — Hitam Pekat &amp; Kuning</option>
               </select>
             </div>
             <div class="field-group" style="margin-bottom:8px;">
@@ -3714,8 +3756,8 @@ table.data-table thead th {
     <button type="button" class="mob-nav-item" data-mob-tab="crm" onclick="switchTab('crm')">
       <span>👥</span><span>Pelanggan</span>
     </button>
-    <button type="button" class="mob-nav-item owner-nav-item" data-mob-tab="ownerhub" onclick="switchTab('ownerhub')">
-      <span>⚙️</span><span>Pemilik</span>
+    <button type="button" class="mob-nav-item admin-nav-item" data-mob-tab="ownerhub" onclick="switchTab('ownerhub')">
+      <span>⚙️</span><span>Panel</span>
     </button>
   </div>
 

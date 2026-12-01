@@ -195,11 +195,13 @@ async function saveCrudRecordV91(payload) {
       ? existing.pin_hash
       : '';
 
+    const allowedRoles = ['Pemilik', 'Admin', 'Kasir'];
+    const safeRole = allowedRoles.includes(String(rec.role || '')) ? String(rec.role) : 'Kasir';
     const row = {
       username: targetUsername,
       password_hash: passwordHash,
       pin_hash: pinHash,
-      role: String(rec.role || 'Kasir'),
+      role: safeRole,
       nama_lengkap: String(rec.namaLengkap || targetUsername),
       updated_at: nowStr
     };

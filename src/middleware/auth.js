@@ -111,6 +111,14 @@ function optionalAuth(req, res, next) {
   return next();
 }
 
+function isOwnerRole(role) {
+  return role === 'Pemilik' || role === 'Administrator';
+}
+
+function isAdminOrOwnerRole(role) {
+  return isOwnerRole(role) || role === 'Admin';
+}
+
 /**
  * Middleware khusus Pemilik / Administrator
  */
@@ -118,8 +126,21 @@ function requireOwner(req, res, next) {
   if (!req.user) {
     return res.status(401).json({ status: 'error', message: 'Akses ditolak. Silakan login terlebih dahulu.' });
   }
-  if (req.user.role !== 'Pemilik' && req.user.role !== 'Administrator') {
+  if (!isOwnerRole(req.user.role)) {
     return res.status(403).json({ status: 'error', message: 'Akses ditolak. Fitur ini khusus untuk Pemilik.' });
+  }
+  return next();
+}
+
+/**
+ * Middleware khusus Admin atau Pemilik
+ */
+function requireAdminOrOwner(req, res, next) {
+  if (!req.user) {
+    return res.status(401).json({ status: 'error', message: 'Akses ditolak. Silakan login terlebih dahulu.' });
+  }
+  if (!isAdminOrOwnerRole(req.user.role)) {
+    return res.status(403).json({ status: 'error', message: 'Akses ditolak. Fitur ini khusus untuk Admin atau Pemilik.' });
   }
   return next();
 }
@@ -130,5 +151,8 @@ module.exports = {
   clearSessionCookie,
   requireAuth,
   optionalAuth,
-  requireOwner
+  isOwnerRole,
+  isAdminOrOwnerRole,
+  requireOwner,
+  requireAdminOrOwner
 };

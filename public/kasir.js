@@ -110,7 +110,7 @@ function applyTheme(themeName) {
   if (setSel) setSel.value = t;
   const metaColor = document.getElementById('metaThemeColor');
   if (metaColor) {
-    metaColor.setAttribute('content', t === 'dark' ? '#0E0D0B' : '#141210');
+    metaColor.setAttribute('content', '#09090B');
   }
   saveState();
 }
@@ -202,10 +202,18 @@ function showToast(msg) {
 }
 
 // ============================================================================
-// SISTEM KEAMANAN WAJIB LOGIN AWAL & SEMBUNYIKAN MENU KHUSUS PEMILIK
+// SISTEM KEAMANAN WAJIB LOGIN AWAL & HAK AKSES 3-TINGKAT (PEMILIK / ADMIN / KASIR)
 // ============================================================================
 function isOwnerLoggedIn() {
   return Boolean(appState.currentUser && (appState.currentUser.role === 'Pemilik' || appState.currentUser.role === 'Administrator'));
+}
+
+function isAdminLoggedIn() {
+  return Boolean(appState.currentUser && appState.currentUser.role === 'Admin');
+}
+
+function isAdminOrOwner() {
+  return isOwnerLoggedIn() || isAdminLoggedIn();
 }
 
 function updateRoleUI() {
@@ -223,9 +231,12 @@ function updateRoleUI() {
   appShell.style.display = 'block';
 
   const ownerUnlocked = isOwnerLoggedIn();
+  const adminUnlocked = isAdminOrOwner();
   const text = document.getElementById('activeUserText');
   text.textContent = ownerUnlocked
     ? ("👑 Pemilik: " + (appState.currentUser.namaLengkap))
+    : isAdminLoggedIn()
+    ? ("🛠️ Admin: " + (appState.currentUser.namaLengkap))
     : ("🧑‍💼 Kasir: " + (appState.currentUser.namaLengkap));
 
   const stockBadge = document.getElementById('hdrStockModeBadge');
@@ -247,6 +258,7 @@ function updateRoleUI() {
   setCount('navCountProd', (appState.products || []).length);
   setCount('countTrxActive', (appState.transactions || []).length);
   setCount('countTrxArchive', (appState.archives || []).length);
+  updateHeldSalesBadge();
   setCount('countExpensesBadge', (appState.operationalExpenses || []).length);
   setCount('countReceivablesBadge', (appState.receivables || []).filter(r => (Number(r.sisaPiutang) || 0) > 0).length);
   setCount('countManualPayBadge', (appState.paymentGatewayLogs || []).length);
@@ -255,20 +267,28 @@ function updateRoleUI() {
   setCount('countVariantsBadge', (appState.priceVariants || []).length);
   setCount('countSuppliersBadge', (appState.suppliers || []).length);
 
-  // SEMBUNYIKAN MENU KHUSUS PEMILIK JIKA LOGIN KASIR:
-  // (Data Privacy, Ekspor Impor, Setting Web/WA/Email, Akses Login)
+  // HAK AKSES 3-TINGKAT:
+  // .owner-nav-item / .owner-only-el -> Khusus Pemilik (Formula/HPP, Pemasok, Email/WA, Pengaturan Toko, Pengguna & Log)
+  // .admin-nav-item / .admin-only-el -> Admin & Pemilik (Kelola Produk, Stok Massal, Arsip, Excel, Verifikasi QRIS, Sinkron Cloud)
   document.querySelectorAll('.owner-nav-item').forEach(el => {
     el.style.display = ownerUnlocked ? '' : 'none';
   });
-
-  // Sembunyikan tombol/kolom khusus pemilik jika login Kasir
   document.querySelectorAll('.owner-only-el').forEach(el => {
     el.style.display = ownerUnlocked ? '' : 'none';
   });
+  document.querySelectorAll('.admin-nav-item').forEach(el => {
+    el.style.display = adminUnlocked ? '' : 'none';
+  });
+  document.querySelectorAll('.admin-only-el').forEach(el => {
+    el.style.display = adminUnlocked ? '' : 'none';
+  });
 
-  // Jika Kasir sedang berada di tab khusus pemilik, kembalikan otomatis ke tab POS
-  const ownerOnlyTabs = ['privacy', 'excel', 'settings', 'paygateway', 'waemail', 'access'];
+  // Redirect otomatis jika tab aktif di luar wewenang role
+  const ownerOnlyTabs = ['privacy', 'settings', 'waemail', 'access'];
+  const adminOnlyTabs = ['excel', 'paygateway'];
   if (!ownerUnlocked && ownerOnlyTabs.includes(currentActiveTab)) {
+    switchTab('pos');
+  } else if (!adminUnlocked && adminOnlyTabs.includes(currentActiveTab)) {
     switchTab('pos');
   }
 
@@ -297,7 +317,7 @@ function completeUserLoginSession(userObj) {
   };
   addActivityLog('USER_LOGIN', '-', userObj.role + ' (' + userObj.namaLengkap + ') berhasil login');
   updateRoleUI();
-  switchTab(isOwnerLoggedIn() ? 'summary' : 'pos');
+  switchTab(isAdminOrOwner() ? 'summary' : 'pos');
   showToast('Selamat datang, ' + userObj.namaLengkap + ' (' + userObj.role + ')');
 }
 
@@ -382,8 +402,8 @@ function closeModal(id) {
 // SETTING MASSAL STOK (DENGAN STOK ATAU TANPA STOK)
 // ============================================================================
 function openBulkStockModal() {
-  if (!isOwnerLoggedIn()) {
-    showToast('Hanya Pemilik yang dapat mengubah pengaturan massal stok.');
+  if (!isAdminOrOwner()) {
+    showToast('Hanya Admin atau Pemilik yang dapat mengubah pengaturan massal stok.');
     return;
   }
   document.getElementById('bulkStockModeSelect').value = appState.settings.stockMode || 'WITH_STOCK';
@@ -392,7 +412,7 @@ function openBulkStockModal() {
 }
 
 function executeBulkStockUpdate() {
-  if (!isOwnerLoggedIn()) return;
+  if (!isAdminOrOwner()) return;
   const newMode = document.getElementById('bulkStockModeSelect').value;
   const targetCat = document.getElementById('bulkStockTargetCat').value;
   const actionType = document.getElementById('bulkStockActionType').value;
@@ -483,14 +503,19 @@ function restoreSidebarState() {
 }
 
 function switchTab(tabId) {
-  const ownerOnlyTabs = ['ownerhub', 'privacy', 'excel', 'settings', 'paygateway', 'waemail', 'access'];
+  const ownerOnlyTabs = ['privacy', 'settings', 'waemail', 'access'];
+  const adminOrOwnerTabs = ['ownerhub', 'paygateway', 'excel'];
   if (ownerOnlyTabs.indexOf(tabId) !== -1 && !isOwnerLoggedIn()) {
-    showToast('Menu ini disembunyikan dan khusus untuk akses Pemilik.');
+    showToast('Menu ini khusus untuk akses Pemilik.');
+    return;
+  }
+  if (adminOrOwnerTabs.indexOf(tabId) !== -1 && !isAdminOrOwner()) {
+    showToast('Menu ini khusus untuk akses Admin atau Pemilik.');
     return;
   }
 
-  // Jika user klik "Panel Pemilik" (ownerhub) dari mobile bottom nav, buka default ke 'privacy'
-  let targetSection = tabId === 'ownerhub' ? 'privacy' : tabId;
+  // Jika user klik "Panel Manajemen/Pemilik" (ownerhub) dari mobile bottom nav
+  let targetSection = tabId === 'ownerhub' ? (isOwnerLoggedIn() ? 'privacy' : 'paygateway') : tabId;
   const isOwnerHubChild = ['privacy', 'paygateway', 'waemail', 'excel', 'settings', 'access'].indexOf(targetSection) !== -1;
 
   currentActiveTab = targetSection;
@@ -517,10 +542,10 @@ function switchTab(tabId) {
 
   closeMobileSidebar();
 
-  // Tampilkan sub-menu bar Panel Pemilik hanya saat membuka salah satu tab di dalam Panel Pemilik (berguna di mobile)
+  // Tampilkan sub-menu bar Panel Manajemen/Pemilik hanya di mobile
   const hubBar = document.getElementById('ownerHubSubmenuBar');
   if (hubBar) {
-    hubBar.style.display = (isOwnerHubChild && isOwnerLoggedIn() && window.innerWidth <= 960) ? 'flex' : 'none';
+    hubBar.style.display = (isOwnerHubChild && isAdminOrOwner() && window.innerWidth <= 960) ? 'flex' : 'none';
     const hubMap = {
       privacy: 'hubBtnPrivacy',
       paygateway: 'hubBtnPaygateway',
@@ -552,7 +577,8 @@ function isElVisible(id) {
 function renderCurrentActiveSectionOnly() {
   const sec = currentActiveTab || 'pos';
   if (sec === 'pos') {
-    if (isElVisible('posSubHistory')) renderTransactionHistoryTable();
+    if (isElVisible('posSubHeld')) renderHeldSalesTable();
+    else if (isElVisible('posSubHistory')) renderTransactionHistoryTable();
     else if (isElVisible('posSubArchive')) renderArchiveTable();
     else renderPosCatalog();
   } else if (sec === 'finance') {
@@ -582,15 +608,196 @@ function renderCurrentActiveSectionOnly() {
 
 function switchPosSubtab(sub) {
   document.getElementById('posSubInput').style.display = sub === 'input' ? 'block' : 'none';
+  const heldPanel = document.getElementById('posSubHeld');
+  if (heldPanel) heldPanel.style.display = sub === 'held' ? 'block' : 'none';
   document.getElementById('posSubHistory').style.display = sub === 'history' ? 'block' : 'none';
   document.getElementById('posSubArchive').style.display = sub === 'archive' ? 'block' : 'none';
 
   document.getElementById('subPosInputBtn').className = sub === 'input' ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+  const heldBtn = document.getElementById('subPosHeldBtn');
+  if (heldBtn) heldBtn.className = sub === 'held' ? 'btn btn-primary btn-sm' : 'btn btn-sm';
   document.getElementById('subPosHistoryBtn').className = sub === 'history' ? 'btn btn-primary btn-sm' : 'btn btn-sm';
   document.getElementById('subPosArchiveBtn').className = sub === 'archive' ? 'btn btn-primary btn-sm' : 'btn btn-sm';
 
+  if (sub === 'held') renderHeldSalesTable();
   if (sub === 'history') renderTransactionHistoryTable();
   if (sub === 'archive') renderArchiveTable();
+}
+
+// ============================================================================
+// FITUR NOTA TERTUNDA (HOLD SALES / ANTREAN KASIR)
+// ============================================================================
+const HELD_SALES_STORAGE_KEY = 'wp_pos_held_sales_v1';
+
+function getHeldSalesList() {
+  try {
+    const raw = localStorage.getItem(HELD_SALES_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveHeldSalesList(list) {
+  try {
+    localStorage.setItem(HELD_SALES_STORAGE_KEY, JSON.stringify(list || []));
+  } catch (_) {}
+  updateHeldSalesBadge();
+}
+
+function updateHeldSalesBadge() {
+  const el = document.getElementById('countHeldSales');
+  if (el) el.textContent = String(getHeldSalesList().length);
+}
+
+function holdCurrentPosSale() {
+  if (!posCart || posCart.length === 0) {
+    showToast('Keranjang masih kosong. Tambahkan parfum terlebih dahulu untuk menahan nota.');
+    return;
+  }
+
+  const custSel = document.getElementById('posCustomerSelect');
+  const salesSel = document.getElementById('posSalesSelect');
+  const paySel = document.getElementById('posPayMethod');
+  const discEl = document.getElementById('posDiscountInput');
+  const noteEl = document.getElementById('posNoteInput');
+
+  const kodePelanggan = custSel ? custSel.value : 'UMUM';
+  const custObj = (appState.customers || []).find(function(c) { return c.kode === kodePelanggan; });
+  const namaPelanggan = custObj ? custObj.nama : 'Pelanggan Umum';
+
+  const kodeSales = salesSel ? salesSel.value : '';
+  const salesObj = (appState.salesStaff || []).find(function(s) { return s.kode === kodeSales; });
+  const namaSales = salesObj ? salesObj.nama : ((appState.currentUser && appState.currentUser.namaLengkap) || 'Kasir');
+
+  const subtotal = posCart.reduce(function(acc, it) { return acc + (Number(it.subtotal) || 0); }, 0);
+  const diskon = Math.max(0, Number(discEl ? discEl.value : 0) || 0);
+  const totalTagihan = Math.max(0, subtotal - diskon);
+
+  const list = getHeldSalesList();
+  const nextNum = list.reduce(function(mx, h) {
+    const m = String(h.id || '').match(/(\d+)$/);
+    return Math.max(mx, m ? Number(m[1]) : 0);
+  }, 0) + 1;
+  const holdId = 'HOLD-' + String(nextNum).padStart(3, '0');
+
+  const entry = {
+    id: holdId,
+    waktu: formatDateTimeNow(),
+    kodePelanggan: kodePelanggan,
+    namaPelanggan: namaPelanggan,
+    kodeSales: kodeSales,
+    namaSales: namaSales,
+    metodeBayar: paySel ? paySel.value : 'Tunai',
+    diskon: diskon,
+    catatan: (noteEl ? noteEl.value : '').trim(),
+    totalTagihan: totalTagihan,
+    kasir: (appState.currentUser && appState.currentUser.namaLengkap) || 'Kasir',
+    items: JSON.parse(JSON.stringify(posCart))
+  };
+
+  list.unshift(entry);
+  saveHeldSalesList(list);
+
+  posCart = [];
+  if (discEl) discEl.value = 0;
+  if (noteEl) noteEl.value = '';
+  const cashEl = document.getElementById('posCashReceived');
+  if (cashEl) cashEl.value = 0;
+  recalcPosCart();
+  renderHeldSalesTable();
+
+  addActivityLog('HOLD_SALE', holdId, 'Menahan nota sementara untuk ' + namaPelanggan + ' (' + formatRp(totalTagihan) + ')');
+  showToast('⏸️ Nota ditahan sebagai ' + holdId + ' (' + namaPelanggan + '). Tersimpan di tab Nota Tertunda.');
+}
+
+function renderHeldSalesTable() {
+  updateHeldSalesBadge();
+  const tbody = document.getElementById('heldSalesTbody');
+  if (!tbody) return;
+  const list = getHeldSalesList();
+  if (list.length === 0) {
+    tbody.innerHTML = sanitizeKasirMarkup(
+      '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:24px;">Tidak ada nota tertunda saat ini. Gunakan tombol <strong>⏸️ Tahan Nota</strong> di Meja Kasir untuk menyimpan transaksi sementara.</td></tr>'
+    );
+    return;
+  }
+
+  tbody.innerHTML = sanitizeKasirMarkup(list.map(function(h) {
+    const itemsSummary = (h.items || []).map(function(it) {
+      return it.namaProduk + ' (' + it.namaVarian + ' x' + it.qty + ')';
+    }).join(', ');
+    return '<tr>' +
+      '<td class="mono" style="font-weight:800;">' + h.id + '</td>' +
+      '<td class="mono" style="font-size:11.5px;">' + h.waktu + '</td>' +
+      '<td><strong>' + h.namaPelanggan + '</strong></td>' +
+      '<td>' + h.namaSales + '<br><span style="font-size:10.5px;color:var(--text-muted);">Kasir: ' + (h.kasir || '-') + '</span></td>' +
+      '<td style="max-width:260px;">' + itemsSummary + '</td>' +
+      '<td>' + (h.catatan || '-') + '</td>' +
+      '<td class="mono" style="font-weight:800;">' + formatRp(h.totalTagihan) + '</td>' +
+      '<td><div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+        '<button type="button" class="btn btn-primary btn-sm" onclick="resumeHeldSale(\'' + h.id + '\')">▶️ Lanjutkan</button>' +
+        '<button type="button" class="btn btn-danger btn-sm" onclick="deleteHeldSale(\'' + h.id + '\')">🗑️</button>' +
+      '</div></td>' +
+    '</tr>';
+  }).join(''));
+}
+
+function _applyHeldSaleToCart(holdId) {
+  const list = getHeldSalesList();
+  const idx = list.findIndex(function(h) { return h.id === holdId; });
+  if (idx < 0) {
+    showToast('Nota tertunda tidak ditemukan.');
+    return;
+  }
+  const h = list[idx];
+  posCart = JSON.parse(JSON.stringify(h.items || []));
+
+  const custSel = document.getElementById('posCustomerSelect');
+  if (custSel && h.kodePelanggan) custSel.value = h.kodePelanggan;
+  const salesSel = document.getElementById('posSalesSelect');
+  if (salesSel && h.kodeSales) salesSel.value = h.kodeSales;
+  const paySel = document.getElementById('posPayMethod');
+  if (paySel && h.metodeBayar) paySel.value = h.metodeBayar;
+  const discEl = document.getElementById('posDiscountInput');
+  if (discEl) discEl.value = Number(h.diskon) || 0;
+  const noteEl = document.getElementById('posNoteInput');
+  if (noteEl) noteEl.value = h.catatan || '';
+
+  list.splice(idx, 1);
+  saveHeldSalesList(list);
+
+  onPosCustomerChange();
+  onPosPayMethodChange();
+  recalcPosCart();
+  switchPosSubtab('input');
+  showToast('▶️ Nota tertunda ' + holdId + ' (' + h.namaPelanggan + ') dipanggil kembali ke Meja Kasir.');
+}
+
+function resumeHeldSale(holdId) {
+  if (posCart && posCart.length > 0) {
+    openConfirmModal(
+      'Lanjutkan Nota Tertunda ' + holdId,
+      'Keranjang Meja Kasir saat ini masih berisi item. Yakin ingin mengganti keranjang aktif dengan nota tertunda "' + holdId + '"?',
+      function() { _applyHeldSaleToCart(holdId); }
+    );
+  } else {
+    _applyHeldSaleToCart(holdId);
+  }
+}
+
+function deleteHeldSale(holdId) {
+  openConfirmModal(
+    'Hapus Nota Tertunda',
+    'Yakin ingin menghapus nota tertunda "' + holdId + '" dari daftar antrean?',
+    function() {
+      const list = getHeldSalesList().filter(function(h) { return h.id !== holdId; });
+      saveHeldSalesList(list);
+      renderHeldSalesTable();
+      showToast('Nota tertunda ' + holdId + ' berhasil dihapus.');
+    }
+  );
 }
 
 function switchProdSubtab(sub) {
@@ -1280,7 +1487,7 @@ function renderTransactionHistoryTable() {
   const fDateEnd = document.getElementById('trxFilterDateEnd') ? document.getElementById('trxFilterDateEnd').value : '';
   const fMonth = document.getElementById('trxFilterMonth') ? document.getElementById('trxFilterMonth').value : 'ALL';
   const fYear = document.getElementById('trxFilterYear') ? document.getElementById('trxFilterYear').value : 'ALL';
-  const owner = isOwnerLoggedIn();
+  const owner = isAdminOrOwner();
 
   const filtered = appState.transactions.filter(function(t) {
     if (method !== 'ALL' && t.metodeBayar !== method) return false;
@@ -1313,15 +1520,15 @@ function renderTransactionHistoryTable() {
 }
 
 function openArchiveDatabaseModal() {
-  if (!isOwnerLoggedIn()) {
-    showToast('Pengarsipan database hanya dapat dilakukan oleh Pemilik!');
+  if (!isAdminOrOwner()) {
+    showToast('Pengarsipan database hanya dapat dilakukan oleh Admin atau Pemilik!');
     return;
   }
   document.getElementById('archiveDatabaseModal').classList.add('open');
 }
 
 function executeArchiveDatabase() {
-  if (!isOwnerLoggedIn()) return;
+  if (!isAdminOrOwner()) return;
   if (appState.transactions.length === 0) {
     closeModal('archiveDatabaseModal');
     showToast('Tidak ada transaksi aktif untuk diarsipkan.');
@@ -1379,7 +1586,7 @@ function renderArchiveTable() {
   const fDateEnd = document.getElementById('arcFilterDateEnd') ? document.getElementById('arcFilterDateEnd').value : '';
   const fMonth = document.getElementById('arcFilterMonth') ? document.getElementById('arcFilterMonth').value : 'ALL';
   const fYear = document.getElementById('arcFilterYear') ? document.getElementById('arcFilterYear').value : 'ALL';
-  const owner = isOwnerLoggedIn();
+  const owner = isAdminOrOwner();
 
   const filtered = appState.archives.filter(function(a) {
     if (currentBatch !== 'ALL' && a.batchKode !== currentBatch) return false;
@@ -1431,7 +1638,7 @@ function renderProductsTable() {
   const filtered = getFilteredProducts();
   const pageSz = Math.min(50, Math.max(10, parseInt(document.getElementById('prodPageSize').value || '20', 10) || 20));
   const rows = paginateArray('products', filtered, pageSz > 50 ? 20 : pageSz, 'prodPagination', 'renderProductsTable');
-  const owner = isOwnerLoggedIn();
+  const owner = isAdminOrOwner();
   const isNoStock = appState.settings.stockMode === 'NO_STOCK';
 
   let totalStokMl = 0;
@@ -1462,7 +1669,7 @@ function renderVariantsTable() {
   document.getElementById('countVariantsBadge').textContent = appState.priceVariants.length;
   const q = (document.getElementById('varSearchInput').value || '').trim().toLowerCase();
   const cat = document.getElementById('varCatFilter').value;
-  const owner = isOwnerLoggedIn();
+  const owner = isAdminOrOwner();
 
   const filtered = appState.priceVariants.filter(v => {
     if (cat !== 'ALL' && v.kategori !== cat) return false;
@@ -1587,7 +1794,7 @@ function getFilteredCustomersList() {
 function renderCustomersTable() {
   document.getElementById('countCustomersBadge').textContent = appState.customers.length;
   const limit = Math.min(50, parseInt(document.getElementById('custPageSize').value || '20', 10) || 20);
-  const owner = isOwnerLoggedIn();
+  const owner = isAdminOrOwner();
 
   // Integrasi Database Lintas Tabel: Hitung frekuensi & nilai belanja per pelanggan dari Transactions + Archives
   const cFDate = document.getElementById('custFilterDate') ? document.getElementById('custFilterDate').value : '';
@@ -1669,7 +1876,7 @@ function renderSuppliersTable() {
 function renderSalesTable() {
   document.getElementById('countSalesBadge').textContent = appState.salesStaff.length;
   const q = (document.getElementById('salesSearchInput').value || '').trim().toLowerCase();
-  const owner = isOwnerLoggedIn();
+  const owner = isAdminOrOwner();
 
   const allTrx = [...appState.transactions, ...appState.archives];
   const filtered = appState.salesStaff.filter(s =>
@@ -1827,7 +2034,7 @@ function renderSummaryCharts(rows) {
         datasets: [{
           label: 'Total Omzet (Rp)',
           data: methodTotals,
-          backgroundColor: ['#B48216', '#D4A437', '#1C1915', '#2563EB', '#059669', '#DC2626'],
+          backgroundColor: ['#FACC15', '#111111', '#EAB308', '#2563EB', '#10B981', '#DC2626'],
           borderRadius: 6
         }]
       },
@@ -1854,7 +2061,7 @@ function renderSummaryCharts(rows) {
         datasets: [{
           label: 'Omzet per Sales (Rp)',
           data: salesTotals,
-          backgroundColor: '#B48216',
+          backgroundColor: '#FACC15',
           borderRadius: 6
         }]
       },
@@ -2298,7 +2505,7 @@ function buildMasterWorkbook(target) {
 }
 
 function exportExcelDatabase(forcedTarget) {
-  if (!isOwnerLoggedIn()) return;
+  if (!isAdminOrOwner()) return;
   if (typeof XLSX === 'undefined') {
     showToast('Pustaka Excel sedang dimuat, silakan coba sesaat lagi.');
     return;
@@ -2312,7 +2519,7 @@ function exportExcelDatabase(forcedTarget) {
 }
 
 function exportExcelTemplate() {
-  if (!isOwnerLoggedIn()) return;
+  if (!isAdminOrOwner()) return;
   if (typeof XLSX === 'undefined') return;
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([
@@ -2343,7 +2550,7 @@ function previewExcelImportFile(e) {
       document.getElementById('importPreviewBox').style.display = 'block';
       document.getElementById('importPreviewSummary').textContent = ("✅ File \"" + (file.name) + "\" valid (" + (wb.SheetNames.length) + " Sheet):");
       document.getElementById('importPreviewSample').innerHTML = sanitizeKasirMarkup(summaryLines.join('<br>'));
-      document.getElementById('btnExecuteImport').disabled = !isOwnerLoggedIn();
+      document.getElementById('btnExecuteImport').disabled = !isAdminOrOwner();
     } catch (err) {
       showToast('Gagal membaca file Excel. Pastikan format .xlsx / .csv benar.');
     }
@@ -2352,7 +2559,7 @@ function previewExcelImportFile(e) {
 }
 
 function confirmExecuteExcelImport() {
-  if (!isOwnerLoggedIn()) return;
+  if (!isAdminOrOwner()) return;
   if (!parsedImportData) {
     showToast('Pilih file Excel terlebih dahulu!');
     return;
@@ -2572,7 +2779,7 @@ function executeExcelImportProcess(target, mode) {
 // FORM CRUD MODAL UNTUK PRODUK, VARIAN, PRIVACY, PELANGGAN, PEMASOK, SALES, TRANSAKSI
 // ============================================================================
 function openProductModal(kode) {
-  if (!isOwnerLoggedIn()) return;
+  if (!isAdminOrOwner()) return;
   const existing = kode ? appState.products.find(p => p.kode === kode) : null;
   currentCrudContext = { type: 'PRODUCT', isEdit: Boolean(existing), key: kode };
 
@@ -2582,7 +2789,7 @@ function openProductModal(kode) {
 }
 
 function deleteProductRecord(kode) {
-  if (!isOwnerLoggedIn()) return;
+  if (!isAdminOrOwner()) return;
   openConfirmModal(
     'Konfirmasi Hapus Produk Database',
     ("Yakin ingin menghapus produk \"" + (kode) + "\" dari database master? Tindakan ini tidak dapat dibatalkan."),
@@ -2599,7 +2806,7 @@ function deleteProductRecord(kode) {
 }
 
 function openVariantModal(idVar) {
-  if (!isOwnerLoggedIn()) return;
+  if (!isAdminOrOwner()) return;
   const ex = idVar ? appState.priceVariants.find(v => v.id === idVar) : null;
   currentCrudContext = { type: 'VARIANT', isEdit: Boolean(ex), key: idVar };
 
@@ -2609,7 +2816,7 @@ function openVariantModal(idVar) {
 }
 
 function deleteVariantRecord(idVar) {
-  if (!isOwnerLoggedIn()) return;
+  if (!isAdminOrOwner()) return;
   openConfirmModal(
     'Konfirmasi Hapus Varian Harga',
     ("Yakin ingin menghapus varian harga \"" + (idVar) + "\" dari database?"),
@@ -2651,8 +2858,8 @@ function deletePrivacyRecord(kodeProduk) {
 }
 
 function openCustomerModal(kode, fromPos) {
-  if (kode && !isOwnerLoggedIn()) {
-    showToast('Edit data pelanggan hanya dapat dilakukan oleh Pemilik!');
+  if (kode && !isAdminOrOwner()) {
+    showToast('Edit data pelanggan hanya dapat dilakukan oleh Admin atau Pemilik!');
     return;
   }
   const ex = kode ? appState.customers.find(c => c.kode === kode) : null;
@@ -2665,7 +2872,7 @@ function openCustomerModal(kode, fromPos) {
 }
 
 function deleteCustomerRecord(kode) {
-  if (!isOwnerLoggedIn()) return;
+  if (!isAdminOrOwner()) return;
   openConfirmModal(
     'Konfirmasi Hapus Data Pelanggan',
     ("Yakin ingin menghapus pelanggan \"" + (kode) + "\" dari database?"),
@@ -2707,7 +2914,7 @@ function deleteSupplierRecord(kode) {
 }
 
 function openSalesModal(kode) {
-  if (!isOwnerLoggedIn()) return;
+  if (!isAdminOrOwner()) return;
   const ex = kode ? appState.salesStaff.find(s => s.kode === kode) : null;
   const nextCode = ex ? ex.kode : ("SLS-" + (String(appState.salesStaff.length + 1).padStart(3, '0')));
   currentCrudContext = { type: 'SALES', isEdit: Boolean(ex), key: kode };
@@ -2718,7 +2925,7 @@ function openSalesModal(kode) {
 }
 
 function deleteSalesRecord(kode) {
-  if (!isOwnerLoggedIn()) return;
+  if (!isAdminOrOwner()) return;
   openConfirmModal(
     'Konfirmasi Hapus Data Sales',
     ("Yakin ingin menghapus personel sales \"" + (kode) + "\" dari database?"),
@@ -2734,7 +2941,7 @@ function deleteSalesRecord(kode) {
 }
 
 function openEditTransactionModal(noNota) {
-  if (!isOwnerLoggedIn()) return;
+  if (!isAdminOrOwner()) return;
   const ex = appState.transactions.find(t => t.noNota === noNota);
   if (!ex) return;
   currentCrudContext = { type: 'TRANSACTION', isEdit: true, key: noNota };
@@ -2745,7 +2952,7 @@ function openEditTransactionModal(noNota) {
 }
 
 function deleteTransactionRecord(noNota, isArchive) {
-  if (!isOwnerLoggedIn()) return;
+  if (!isAdminOrOwner()) return;
   openConfirmModal(
     'Konfirmasi Hapus Data Transaksi & Rollback Stok',
     'Yakin ingin menghapus nota transaksi "' + noNota + '"? Untuk transaksi aktif, stok produk akan dikembalikan otomatis dan log Payment Gateway terkait akan dihapus.',
@@ -2781,7 +2988,7 @@ function openUserAccountModal(username) {
   currentCrudContext = { type: 'USER_ACCOUNT', isEdit: Boolean(ex), key: username };
 
   document.getElementById('crudModalTitle').textContent = ex ? ("🛡️ Edit Akun: " + (ex.username)) : '➕ Tambah Akun Pengguna Baru';
-  document.getElementById('crudModalBody').innerHTML = (sanitizeKasirMarkup("\n    <div style=\"display:grid;grid-template-columns:1fr 1fr;gap:10px;\">\n      <div class=\"field-group\">\n        <label class=\"field-label\">Username Login</label>\n        <input type=\"text\" id=\"fUsrName\" class=\"input mono\" required placeholder=\"huruf kecil, min. 3 karakter\" value=\"" + (ex ? ex.username : '') + "\" " + (ex ? 'readonly' : '') + ">\n      </div>\n      <div class=\"field-group\">\n        <label class=\"field-label\">Nama Lengkap</label>\n        <input type=\"text\" id=\"fUsrFull\" class=\"input\" required value=\"" + (ex ? ex.namaLengkap : '') + "\">\n      </div>\n      <div class=\"field-group\">\n        <label class=\"field-label\">" + (ex ? 'Password Baru (Opsional)' : 'Password (Min. 12 Karakter)') + "</label>\n        <input type=\"password\" id=\"fUsrPass\" class=\"input mono\" " + (ex ? '' : 'required') + " minlength=\"12\" placeholder=\"" + (ex ? 'Kosongkan jika tidak diubah' : 'Minimal 12 karakter') + "\" value=\"\">\n      </div>\n      <div class=\"field-group\">\n        <label class=\"field-label\">PIN Cepat Kasir (6–12 Digit, Opsional)</label>\n        <input type=\"password\" id=\"fUsrPin\" class=\"input mono\" inputmode=\"numeric\" placeholder=\"Kosongkan jika tidak diubah\" value=\"\">\n      </div>\n      <div class=\"field-group\" style=\"grid-column:span 2;\">\n        <label class=\"field-label\">Level Hak Akses (Role)</label>\n        <select id=\"fUsrRole\" class=\"select\">\n          <option value=\"Pemilik\" " + (ex && (ex.role === 'Pemilik' || ex.role === 'Administrator') ? 'selected' : '') + ">Pemilik (Akses Penuh Semua Menu &amp; Edit/Delete)</option>\n          <option value=\"Kasir\" " + (!ex || ex.role === 'Kasir' ? 'selected' : '') + ">Kasir (Kasir POS, Pelanggan &amp; Laporan; Tanpa Menu Rahasia/Edit/Delete)</option>\n        </select>\n      </div>\n    </div>\n  "));
+  document.getElementById('crudModalBody').innerHTML = (sanitizeKasirMarkup("\n    <div style=\"display:grid;grid-template-columns:1fr 1fr;gap:10px;\">\n      <div class=\"field-group\">\n        <label class=\"field-label\">Username Login</label>\n        <input type=\"text\" id=\"fUsrName\" class=\"input mono\" required placeholder=\"huruf kecil, min. 3 karakter\" value=\"" + (ex ? ex.username : '') + "\" " + (ex ? 'readonly' : '') + ">\n      </div>\n      <div class=\"field-group\">\n        <label class=\"field-label\">Nama Lengkap</label>\n        <input type=\"text\" id=\"fUsrFull\" class=\"input\" required value=\"" + (ex ? ex.namaLengkap : '') + "\">\n      </div>\n      <div class=\"field-group\">\n        <label class=\"field-label\">" + (ex ? 'Password Baru (Opsional)' : 'Password (Min. 12 Karakter)') + "</label>\n        <input type=\"password\" id=\"fUsrPass\" class=\"input mono\" " + (ex ? '' : 'required') + " minlength=\"12\" placeholder=\"" + (ex ? 'Kosongkan jika tidak diubah' : 'Minimal 12 karakter') + "\" value=\"\">\n      </div>\n      <div class=\"field-group\">\n        <label class=\"field-label\">PIN Cepat Kasir (6–12 Digit, Opsional)</label>\n        <input type=\"password\" id=\"fUsrPin\" class=\"input mono\" inputmode=\"numeric\" placeholder=\"Kosongkan jika tidak diubah\" value=\"\">\n      </div>\n      <div class=\"field-group\" style=\"grid-column:span 2;\">\n        <label class=\"field-label\">Level Hak Akses (Role)</label>\n        <select id=\"fUsrRole\" class=\"select\">\n          <option value=\"Pemilik\" " + (ex && (ex.role === 'Pemilik' || ex.role === 'Administrator') ? 'selected' : '') + ">Pemilik (Akses Penuh: Semua Menu, HPP/Formula, Setting &amp; Pengguna)</option>\n          <option value=\"Admin\" " + (ex && ex.role === 'Admin' ? 'selected' : '') + ">Admin (Manajer Operasional: Produk, Stok, Pelanggan, Sales, Keuangan, Excel &amp; QRIS)</option>\n          <option value=\"Kasir\" " + (!ex || ex.role === 'Kasir' ? 'selected' : '') + ">Kasir (Transaksi POS, Nota Tertunda, Pelanggan &amp; Laporan Harian)</option>\n        </select>\n      </div>\n    </div>\n  "));
   document.getElementById('crudFormModal').classList.add('open');
 }
 
@@ -3105,7 +3312,14 @@ function renderUsersAndLogs() {
   const pagedUsers = paginateArray('users', appState.users, 10, 'usersPagination', 'renderUsersAndLogs');
   document.getElementById('usersTbody').innerHTML = sanitizeKasirMarkup(pagedUsers.map(u => {
     const isOwn = u.role === 'Pemilik' || u.role === 'Administrator';
-    return ("\n      <tr>\n        <td class=\"mono\" style=\"font-weight:700;\">" + (u.username) + "</td>\n        <td><strong>" + (u.namaLengkap) + "</strong></td>\n        <td><span class=\"badge " + (isOwn ? 'badge-pre' : 'badge-gender') + "\">" + (u.role) + "</span></td>\n        <td>" + (isOwn ? '✅ Akses Penuh (Semua Menu, Data Privacy, Modal, Pemasok, Ekspor/Impor, Setting)' : '🔒 Akses Kasir (Hanya POS, Produk, Pelanggan/Sales & Laporan)') + "</td>\n        <td class=\"mono\">" + (u.updatedAt) + "</td>\n        <td>\n          <div style=\"display:flex;gap:4px;\">\n            <button type=\"button\" class=\"btn btn-sm\" onclick=\"openUserAccountModal('" + (u.username) + "')\">✏️</button>\n          </div>\n        </td>\n      </tr>\n    ");
+    const isAdm = u.role === 'Admin';
+    const badgeCls = isOwn ? 'badge-pre' : (isAdm ? 'badge-cls' : 'badge-gender');
+    const roleDesc = isOwn
+      ? '👑 Akses Penuh (Semua Menu, Formula/HPP, Pemasok, Email/WA, Pengaturan Toko & Pengguna)'
+      : isAdm
+      ? '🛠️ Akses Admin Operasional (Produk, Stok, Pelanggan, Sales, Keuangan, Excel & Verifikasi QRIS)'
+      : '🧑‍💼 Akses Kasir (Kasir POS, Nota Tertunda, Cek Produk, Pelanggan & Laporan Harian)';
+    return ("\n      <tr>\n        <td class=\"mono\" style=\"font-weight:700;\">" + (u.username) + "</td>\n        <td><strong>" + (u.namaLengkap) + "</strong></td>\n        <td><span class=\"badge " + badgeCls + "\">" + (u.role) + "</span></td>\n        <td>" + roleDesc + "</td>\n        <td class=\"mono\">" + (u.updatedAt) + "</td>\n        <td>\n          <div style=\"display:flex;gap:4px;\">\n            <button type=\"button\" class=\"btn btn-sm\" onclick=\"openUserAccountModal('" + (u.username) + "')\">✏️</button>\n          </div>\n        </td>\n      </tr>\n    ");
   }).join(''));
 
   const pagedLogs = paginateArray('logs', appState.activityLogs, 20, 'logPagination', 'renderUsersAndLogs');
@@ -3565,7 +3779,7 @@ function renderExpensesTable() {
   if (badge) badge.textContent = appState.operationalExpenses.length;
   const filtered = getFilteredExpensesList();
   const paged = paginateArray('expenses', filtered, 15, 'expPagination', 'renderExpensesTable');
-  const owner = isOwnerLoggedIn();
+  const owner = isAdminOrOwner();
   const totalNom = filtered.reduce(function(acc, e) { return acc + (Number(e.nominal) || 0); }, 0);
 
   const tbody = document.getElementById('expensesTbody');
@@ -3596,8 +3810,8 @@ function renderExpensesTable() {
 function openExpenseModal(id) {
   ensureFinanceDefaults();
   const ex = id ? appState.operationalExpenses.find(function(x) { return x.id === id; }) : null;
-  if (ex && !isOwnerLoggedIn()) {
-    showToast('Edit biaya operasional hanya untuk Pemilik.');
+  if (ex && !isAdminOrOwner()) {
+    showToast('Edit biaya operasional hanya untuk Admin atau Pemilik.');
     return;
   }
   const nextId = ex ? ex.id : ('OPS-' + String(appState.operationalExpenses.length + 1).padStart(4, '0'));
@@ -3625,7 +3839,7 @@ function openExpenseModal(id) {
 }
 
 function deleteExpenseRecord(id) {
-  if (!isOwnerLoggedIn()) return;
+  if (!isAdminOrOwner()) return;
   openConfirmModal('Hapus Biaya Operasional', 'Yakin ingin menghapus catatan biaya operasional "' + id + '"?', function() {
     appState.operationalExpenses = appState.operationalExpenses.filter(function(e) { return e.id !== id; });
     saveState();
@@ -3821,7 +4035,7 @@ function sendWaReceivableReminder(recId) {
 }
 
 function deleteReceivableRecord(id) {
-  if (!isOwnerLoggedIn()) return;
+  if (!isAdminOrOwner()) return;
   openConfirmModal('Hapus Data Piutang', 'Yakin ingin menghapus data piutang "' + id + '"?', function() {
     appState.receivables = appState.receivables.filter(function(x) { return x.id !== id; });
     saveState();
@@ -3839,7 +4053,7 @@ function renderFinManualPayTable() {
   const badge = document.getElementById('countManualPayBadge');
   if (badge) badge.textContent = rows.length;
   const paged = paginateArray('finManualPay', rows, 15, 'finManualPayPagination', 'renderFinManualPayTable');
-  const owner = isOwnerLoggedIn();
+  const owner = isAdminOrOwner();
   const sumTotal = rows.reduce(function(acc, r) { return acc + (Number(r.nominalTagihan) || 0); }, 0);
 
   const tbody = document.getElementById('finManualPayTbody');
@@ -3869,7 +4083,7 @@ function renderFinManualPayTable() {
 }
 
 function toggleManualPayVerify(idPg) {
-  if (!isOwnerLoggedIn()) return;
+  if (!isAdminOrOwner()) return;
   const item = (appState.paymentGatewayLogs || []).find(function(x) { return x.idPg === idPg; });
   if (!item) return;
   item.status = (item.status === 'TERVERIFIKASI' || item.status === 'SETTLED') ? 'PENDING' : 'TERVERIFIKASI';
@@ -4302,7 +4516,7 @@ function getFilteredPaymentGatewayLogs() {
 }
 
 function renderPaymentGatewayModule() {
-  if (!isOwnerLoggedIn()) return;
+  if (!isAdminOrOwner()) return;
   ensurePaymentGatewayDefaults();
   const pg = appState.settings.paymentGateway;
 
@@ -5297,9 +5511,12 @@ async function restoreSessionOnBoot() {
       let savedTab = '';
       try { savedTab = sessionStorage.getItem('kasir-active-tab') || ''; } catch (_) {}
       const allowedTabs = ['summary', 'pos', 'finance', 'products', 'crm', 'privacy', 'paygateway', 'waemail', 'excel', 'settings', 'access'];
-      const ownerOnlyTabs = ['privacy', 'paygateway', 'waemail', 'excel', 'settings', 'access'];
-      let targetTab = allowedTabs.includes(savedTab) ? savedTab : (isOwnerLoggedIn() ? 'summary' : 'pos');
+      const ownerOnlyTabs = ['privacy', 'waemail', 'settings', 'access'];
+      const adminOnlyTabs = ['paygateway', 'excel'];
+      let targetTab = allowedTabs.includes(savedTab) ? savedTab : (isAdminOrOwner() ? 'summary' : 'pos');
       if (ownerOnlyTabs.includes(targetTab) && !isOwnerLoggedIn()) {
+        targetTab = 'pos';
+      } else if (adminOnlyTabs.includes(targetTab) && !isAdminOrOwner()) {
         targetTab = 'pos';
       }
       updateRoleUI();

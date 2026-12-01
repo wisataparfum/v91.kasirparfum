@@ -8,7 +8,8 @@ const kasirClickActions = new Set([
   'openSupplierModal', 'deleteSupplierRecord', 'openSalesModal', 'deleteSalesRecord',
   'openUserAccountModal', 'goToTablePage', 'openExpenseModal', 'deleteExpenseRecord',
   'openPayReceivableModal', 'sendWaReceivableReminder', 'deleteReceivableRecord',
-  'toggleManualPayVerify', 'openOfficialWaWebDockedScanner'
+  'toggleManualPayVerify', 'openOfficialWaWebDockedScanner',
+  'resumeHeldSale', 'deleteHeldSale'
 ]);
 
 const kasirLiteral = String.raw`(?:-?\d+|true|false|'[\p{L}\p{N}_.:/ -]{0,128}'|"[\p{L}\p{N}_.:/ -]{0,128}")`;

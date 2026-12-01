@@ -1,65 +1,65 @@
 /* ============================================================================
-   WISATA PARFUM POS — LUXURY OBSIDIAN & ROYAL GOLD DESIGN SYSTEM
+   WISATA PARFUM POS — CLEAN WHITE, JET BLACK & ROYAL YELLOW DESIGN SYSTEM
    (Matches Official WS Wisata Parfum Emblem + Modern Left Sidebar UI/UX)
    ============================================================================ */
 :root,
 html[data-theme="light"] {
-  --bg-page: #F6F4EE;
+  --bg-page: #FFFFFF;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #F3EFE6;
-  --bg-soft-accent: #FBF4E2;
-  --bg-soft-secondary: #F5ECE0;
-  --bg-header: linear-gradient(135deg, #12100D 0%, #1E1A14 55%, #2B2419 100%);
-  --sidebar-bg: linear-gradient(180deg, #110F0C 0%, #1A1611 65%, #120F0C 100%);
-  --sidebar-surface: rgba(255, 255, 255, 0.045);
-  --sidebar-border: rgba(212, 164, 55, 0.2);
-  --sidebar-text: #D7CFC0;
-  --sidebar-muted: #938877;
-  --text-header: #FFFBF0;
-  --text-main: #1C1915;
-  --text-secondary: #4D463B;
-  --text-muted: #786F62;
-  --primary: #B48216;
-  --primary-hover: #966B0F;
-  --primary-light: #F8EDD0;
-  --accent: #D4A437;
-  --accent-light: #FAF0D7;
-  --border-color: #E7E0D1;
-  --border-strong: #D5CBB7;
-  --table-head-bg: #F4EFE3;
-  --table-foot-bg: #FBF4E2;
+  --bg-subtle: #F8F9FA;
+  --bg-soft-accent: #FEF9C3;
+  --bg-soft-secondary: #FEFCE8;
+  --bg-header: linear-gradient(135deg, #09090B 0%, #141417 55%, #1E1E22 100%);
+  --sidebar-bg: linear-gradient(180deg, #09090B 0%, #111113 65%, #09090B 100%);
+  --sidebar-surface: rgba(255, 255, 255, 0.05);
+  --sidebar-border: rgba(250, 204, 21, 0.24);
+  --sidebar-text: #E4E4E7;
+  --sidebar-muted: #A1A1AA;
+  --text-header: #FFFFFF;
+  --text-main: #111111;
+  --text-secondary: #374151;
+  --text-muted: #6B7280;
+  --primary: #CA8A04;
+  --primary-hover: #A16207;
+  --primary-light: #FEF9C3;
+  --accent: #FACC15;
+  --accent-light: #FEF9C3;
+  --border-color: #E5E7EB;
+  --border-strong: #D1D5DB;
+  --table-head-bg: #F9FAFB;
+  --table-foot-bg: #FEFCE8;
   --input-bg: #FFFFFF;
-  --shadow-sm: 0 2px 8px rgba(24, 19, 11, 0.045);
-  --shadow-md: 0 8px 22px rgba(24, 19, 11, 0.08);
-  --shadow-lg: 0 18px 42px rgba(24, 19, 11, 0.14);
+  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.07);
+  --shadow-lg: 0 16px 38px rgba(0, 0, 0, 0.12);
 }
 
 html[data-theme="dark"] {
-  --bg-page: #0E0D0B;
-  --bg-surface: #171512;
-  --bg-subtle: #201D18;
-  --bg-soft-accent: #2B2314;
-  --bg-soft-secondary: #261F14;
-  --bg-header: linear-gradient(135deg, #0A0907 0%, #15120D 55%, #221B12 100%);
-  --sidebar-bg: linear-gradient(180deg, #0A0907 0%, #13110D 100%);
-  --sidebar-surface: rgba(255, 255, 255, 0.04);
-  --sidebar-border: rgba(212, 164, 55, 0.2);
-  --sidebar-text: #D9D1C3;
-  --sidebar-muted: #8E8474;
-  --text-header: #FFFBF0;
-  --text-main: #F4EFE5;
-  --text-secondary: #CDC4B5;
-  --text-muted: #978E7F;
-  --primary: #D4A437;
-  --primary-hover: #E2B64D;
-  --primary-light: #2D2413;
-  --accent: #E9C46A;
-  --accent-light: #332917;
-  --border-color: #2B261E;
-  --border-strong: #3C3529;
-  --table-head-bg: #1D1A15;
-  --table-foot-bg: #292113;
-  --input-bg: #12100D;
+  --bg-page: #09090B;
+  --bg-surface: #121215;
+  --bg-subtle: #1A1A1F;
+  --bg-soft-accent: rgba(250, 204, 21, 0.14);
+  --bg-soft-secondary: #1F1C10;
+  --bg-header: linear-gradient(135deg, #050507 0%, #0E0E11 55%, #18181B 100%);
+  --sidebar-bg: linear-gradient(180deg, #050507 0%, #0E0E11 100%);
+  --sidebar-surface: rgba(255, 255, 255, 0.045);
+  --sidebar-border: rgba(250, 204, 21, 0.24);
+  --sidebar-text: #E4E4E7;
+  --sidebar-muted: #A1A1AA;
+  --text-header: #FFFFFF;
+  --text-main: #FAFAFA;
+  --text-secondary: #D4D4D8;
+  --text-muted: #A1A1AA;
+  --primary: #FACC15;
+  --primary-hover: #FDE047;
+  --primary-light: rgba(250, 204, 21, 0.14);
+  --accent: #FDE047;
+  --accent-light: rgba(250, 204, 21, 0.18);
+  --border-color: #27272A;
+  --border-strong: #3F3F46;
+  --table-head-bg: #18181B;
+  --table-foot-bg: #1F1C10;
+  --input-bg: #0F0F12;
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.36);
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.48);
   --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.65);
@@ -103,7 +103,7 @@ html[data-theme="dark"] {
   font-weight: 800;
   line-height: 1.18;
   letter-spacing: -0.025em;
-  color: #F6DC8C;
+  color: #FACC15;
 }
 
 .auth-gate-top p {
@@ -213,7 +213,7 @@ html[data-theme="dark"] {
 .sidebar-brand-title {
   font-size: 14.5px;
   font-weight: 800;
-  color: #F6DC8C;
+  color: #FACC15;
   letter-spacing: -0.01em;
   white-space: nowrap;
   overflow: hidden;
@@ -224,9 +224,9 @@ html[data-theme="dark"] {
   display: inline-flex;
   align-items: center;
   width: fit-content;
-  background: rgba(212, 164, 55, 0.16) !important;
-  border: 1px solid rgba(212, 164, 55, 0.42) !important;
-  color: #F6DC8C !important;
+  background: rgba(250, 204, 21, 0.16) !important;
+  border: 1px solid rgba(250, 204, 21, 0.48) !important;
+  color: #FDE047 !important;
   font-size: 9.5px;
   font-weight: 800;
   padding: 1px 7px;
@@ -278,26 +278,32 @@ html[data-theme="dark"] {
 }
 
 .sidebar-nav-btn:hover {
-  background: rgba(212, 164, 55, 0.1);
-  color: #FFF6DC;
+  background: rgba(250, 204, 21, 0.12);
+  color: #FEF9C3;
 }
 
 .sidebar-nav-btn.active {
-  background: linear-gradient(90deg, rgba(212, 164, 55, 0.22) 0%, rgba(212, 164, 55, 0.08) 100%);
-  color: #F9E29C;
-  border-color: rgba(212, 164, 55, 0.35);
-  font-weight: 700;
+  background: #FACC15;
+  color: #111111;
+  border-color: #FACC15;
+  font-weight: 800;
+  box-shadow: 0 3px 12px rgba(250, 204, 21, 0.25);
 }
 
 .sidebar-nav-btn.active::before {
   content: '';
   position: absolute;
   left: 0;
-  top: 8px;
-  bottom: 8px;
+  top: 7px;
+  bottom: 7px;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: #E9C46A;
+  background: #111111;
+}
+
+.sidebar-nav-btn.active .sidebar-count {
+  background: #111111;
+  color: #FACC15;
 }
 
 .sidebar-ico {
@@ -507,49 +513,54 @@ html[data-theme="dark"] {
 }
 
 /* ============================================================================
-   BUTTONS, INPUTS, CARDS & GOLD ACCENTS
+   BUTTONS, INPUTS, CARDS & BLACK-YELLOW ACCENTS
    ============================================================================ */
 .btn {
   min-height: 36px;
 }
 
 .btn-primary {
-  background: var(--primary) !important;
-  color: #FFFFFF !important;
-  border-color: var(--primary) !important;
-}
-
-html[data-theme="dark"] .btn-primary {
-  color: #14110C !important;
+  background: #FACC15 !important;
+  color: #111111 !important;
+  border-color: #EAB308 !important;
+  font-weight: 800;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--primary-hover) !important;
-  border-color: var(--primary-hover) !important;
-  box-shadow: 0 4px 14px rgba(180, 130, 22, 0.3) !important;
+  background: #EAB308 !important;
+  border-color: #CA8A04 !important;
+  box-shadow: 0 4px 14px rgba(234, 179, 8, 0.32) !important;
 }
 
 .btn-emerald {
-  background: #1C1915 !important;
-  color: #F6DC8C !important;
-  border-color: rgba(212, 164, 55, 0.45) !important;
+  background: #111111 !important;
+  color: #FACC15 !important;
+  border-color: #27272A !important;
+  font-weight: 700;
 }
 
 .btn-emerald:hover:not(:disabled) {
-  background: #2B251D !important;
-  border-color: #D4A437 !important;
+  background: #27272A !important;
+  border-color: #FACC15 !important;
 }
 
 .btn-gold {
-  background: linear-gradient(135deg, #E8C468 0%, #C69228 100%) !important;
-  color: #17130B !important;
-  border: 1px solid #AE7D1C !important;
+  background: #111111 !important;
+  color: #FACC15 !important;
+  border: 1px solid #27272A !important;
   font-weight: 800;
 }
 
 .btn-gold:hover:not(:disabled) {
-  background: linear-gradient(135deg, #F0CF79 0%, #D39E32 100%) !important;
-  box-shadow: 0 4px 12px rgba(198, 146, 40, 0.32) !important;
+  background: #27272A !important;
+  border-color: #FACC15 !important;
+  box-shadow: 0 4px 12px rgba(17, 17, 17, 0.24) !important;
+}
+
+.pg-btn.active {
+  background: #111111 !important;
+  color: #FACC15 !important;
+  border-color: #111111 !important;
 }
 
 .btn:focus-visible,
@@ -559,13 +570,13 @@ a:focus-visible,
 select:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid #D4A437;
+  outline: 2px solid #FACC15;
   outline-offset: 2px;
 }
 
 .input:focus, .select:focus, .textarea:focus {
-  border-color: var(--primary) !important;
-  box-shadow: 0 0 0 3px rgba(180, 130, 22, 0.18) !important;
+  border-color: #EAB308 !important;
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.28) !important;
 }
 
 .select {
@@ -576,33 +587,48 @@ textarea:focus-visible {
 }
 
 .badge-pre {
-  background: rgba(180, 130, 22, 0.14) !important;
-  color: var(--primary) !important;
-  border: 1px solid rgba(180, 130, 22, 0.35) !important;
+  background: #FEF9C3 !important;
+  color: #854D0E !important;
+  border: 1px solid #FDE047 !important;
+}
+
+html[data-theme="dark"] .badge-pre {
+  background: rgba(250, 204, 21, 0.16) !important;
+  color: #FDE047 !important;
+  border-color: rgba(250, 204, 21, 0.35) !important;
+}
+
+.ux-status-strip {
+  border-left-color: #FACC15 !important;
 }
 
 .auth-theme-section > .btn-gold {
-  background: var(--bg-soft-secondary) !important;
-  color: #6B4D18 !important;
-  border-color: #DEC89E !important;
+  background: #111111 !important;
+  color: #FACC15 !important;
+  border-color: #27272A !important;
   box-shadow: none !important;
 }
 
 html[data-theme="dark"] .auth-theme-section > .btn-gold {
-  background: #292114 !important;
-  color: #F4D789 !important;
-  border-color: #5C4722 !important;
+  background: #FACC15 !important;
+  color: #111111 !important;
+  border-color: #EAB308 !important;
 }
 
 .mobile-cart-fab {
-  background: linear-gradient(135deg, #181511 0%, #2C2316 100%) !important;
-  color: #F6DC8C !important;
-  border: 1px solid rgba(212, 164, 55, 0.45) !important;
+  background: #111111 !important;
+  color: #FACC15 !important;
+  border: 1px solid #FACC15 !important;
 }
 
 .mob-nav-item.active {
-  color: var(--primary) !important;
-  background: var(--bg-soft-accent) !important;
+  color: #111111 !important;
+  background: #FEF9C3 !important;
+}
+
+html[data-theme="dark"] .mob-nav-item.active {
+  color: #FACC15 !important;
+  background: rgba(250, 204, 21, 0.14) !important;
 }
 
 /* POS CATALOG & STOCK STATUS */
