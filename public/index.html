@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#133a34" id="metaThemeColor">
+<meta name="theme-color" content="#141210" id="metaThemeColor">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Wisata Parfum">
@@ -1323,7 +1323,7 @@ table.data-table thead th {
 <script src="/prelude.js"></script>
 <link rel="stylesheet" href="/design.css">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/logo.png" type="image/png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <script src="/thermal.js" defer></script>
 </head>
@@ -1335,7 +1335,7 @@ table.data-table thead th {
 <div id="authGateScreen" class="auth-gate-screen">
   <div class="auth-gate-card">
     <div class="auth-gate-top">
-      <img class="login-logo" src="/logo.svg" width="64" height="64" alt="Logo Wisata Parfum">
+      <img class="login-logo" src="/logo.png" width="96" height="96" alt="Logo Wisata Parfum">
       <h1 class="login-heading">Wisata Parfum POS</h1>
       <p>Sistem Kasir &amp; Inventaris Parfum Refill</p>
     </div>
@@ -1369,11 +1369,11 @@ table.data-table thead th {
         <div class="auth-theme-title">Tema Tampilan</div>
         <div class="auth-theme-grid">
           <button type="button" class="theme-chip-btn" data-theme-btn="light" onclick="applyTheme('light')">
-            <span class="theme-dot" style="background:#1B5E4B;"></span>
+            <span class="theme-dot" style="background:#B48216;"></span>
             <span>☀️ Mode Terang</span>
           </button>
           <button type="button" class="theme-chip-btn" data-theme-btn="dark" onclick="applyTheme('dark')">
-            <span class="theme-dot" style="background:#13211D;border:1.5px solid #2D9376;"></span>
+            <span class="theme-dot" style="background:#171512;border:1.5px solid #D4A437;"></span>
             <span>🌙 Mode Gelap</span>
           </button>
         </div>
@@ -1388,102 +1388,115 @@ table.data-table thead th {
 <!-- =========================================================================
      PROTECTED APPLICATION SHELL (HANYA MUNCUL SETELAH LOGIN BERHASIL)
      ========================================================================= -->
-<div id="appProtectedShell">
+<div id="appProtectedShell" class="app-shell">
+  <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="closeMobileSidebar()"></div>
 
-  <!-- HEADER UTAMA -->
-  <header class="app-header">
-    <div class="brand-wrap">
-      <img class="brand-logo-svg" src="/logo.svg" width="44" height="44" alt="Logo Wisata Parfum">
-      <div class="brand-titles">
-        <div class="brand-name">
-          <span id="hdrBrandTitle">Wisata Parfum POS</span>
+  <div class="app-layout">
+    <!-- SIDEBAR NAVIGASI SAMPING KIRI -->
+    <aside id="appSidebar" class="app-sidebar" aria-label="Menu Samping Wisata Parfum POS">
+      <div class="sidebar-brand">
+        <img class="brand-logo-img" src="/logo.png" width="46" height="46" alt="WS Wisata Parfum">
+        <div class="sidebar-brand-text">
+          <span class="sidebar-brand-title" id="hdrBrandTitle">Wisata Parfum POS</span>
           <span class="brand-badge" id="hdrStockModeBadge">STOK AKTIF</span>
         </div>
-        <div class="brand-sub" id="hdrBrandSub">Wisata Parfum • WA: 085692009910 • Email: wisataparfum10@gmail.com</div>
-      </div>
-    </div>
-
-    <div class="header-actions">
-      <!-- Pemilih Template Tema & Mode Malam -->
-      <select id="headerThemeSelect" class="select" style="width:auto;min-height:32px;padding:4px 10px;font-size:11.5px;font-weight:700;" onchange="applyTheme(this.value)" title="Pilih Mode Terang atau Mode Gelap">
-        <option value="light">☀️ Terang</option>
-        <option value="dark">🌙 Gelap</option>
-      </select>
-
-      <button type="button" class="btn btn-gold btn-sm" onclick="openInstallPwaModal()" title="Instal Aplikasi Wisata Parfum POS ke Perangkat">
-        📲 Instal App
-      </button>
-
-      <div id="activeUserBadge" class="role-pill">
-        <span>●</span>
-        <span id="activeUserText">Pengguna Aktif</span>
       </div>
 
-      <button type="button" class="btn btn-emerald btn-sm owner-only-el" id="btnCloudSyncMaster" onclick="syncMasterDataWithCloud(true)" title="Sinkronkan seluruh tabel database ke Supabase Cloud">
-        ☁️ Sinkron Cloud
-      </button>
+      <nav class="sidebar-scroll" aria-label="Navigasi Modul POS">
+        <div class="sidebar-group-label">Operasional</div>
+        <button type="button" class="sidebar-nav-btn" data-tab="summary" title="Dashboard &amp; Laporan" onclick="switchTab('summary')">
+          <span class="sidebar-ico">📊</span>
+          <span class="sidebar-label">Dashboard &amp; Laporan</span>
+        </button>
+        <button type="button" class="sidebar-nav-btn active" data-tab="pos" title="Kasir (POS)" onclick="switchTab('pos')">
+          <span class="sidebar-ico">🛒</span>
+          <span class="sidebar-label">Kasir (POS)</span>
+        </button>
+        <button type="button" class="sidebar-nav-btn" data-tab="finance" title="Keuangan &amp; Tutup Buku" onclick="switchTab('finance')">
+          <span class="sidebar-ico">💼</span>
+          <span class="sidebar-label">Keuangan &amp; Tutup Buku</span>
+        </button>
+        <button type="button" class="sidebar-nav-btn" data-tab="products" title="Produk &amp; Harga" onclick="switchTab('products')">
+          <span class="sidebar-ico">🧴</span>
+          <span class="sidebar-label">Produk &amp; Harga</span>
+          <span class="sidebar-count" id="navCountProd">0</span>
+        </button>
+        <button type="button" class="sidebar-nav-btn" data-tab="crm" title="Pelanggan &amp; Tim" onclick="switchTab('crm')">
+          <span class="sidebar-ico">👥</span>
+          <span class="sidebar-label">Pelanggan &amp; Tim</span>
+        </button>
 
-      <button type="button" class="btn btn-sm" onclick="openPdfReportModal('CURRENT')">
-        🖨️ Laporan PDF
-      </button>
+        <div class="sidebar-group-label owner-nav-item">Panel Pemilik</div>
+        <button type="button" class="sidebar-nav-btn owner-nav-item" data-tab="privacy" title="Formula, HPP &amp; Pemasok" onclick="switchTab('privacy')">
+          <span class="sidebar-ico">🔒</span>
+          <span class="sidebar-label">Formula, HPP &amp; Pemasok</span>
+        </button>
+        <button type="button" class="sidebar-nav-btn owner-nav-item" data-tab="paygateway" title="QRIS &amp; Pembayaran" onclick="switchTab('paygateway')">
+          <span class="sidebar-ico">💳</span>
+          <span class="sidebar-label">QRIS &amp; Pembayaran</span>
+        </button>
+        <button type="button" class="sidebar-nav-btn owner-nav-item" data-tab="waemail" title="Email &amp; WhatsApp" onclick="switchTab('waemail')">
+          <span class="sidebar-ico">📡</span>
+          <span class="sidebar-label">Email &amp; WhatsApp</span>
+        </button>
+        <button type="button" class="sidebar-nav-btn owner-nav-item" data-tab="excel" title="Ekspor &amp; Impor Excel" onclick="switchTab('excel')">
+          <span class="sidebar-ico">📥</span>
+          <span class="sidebar-label">Ekspor &amp; Impor Excel</span>
+        </button>
+        <button type="button" class="sidebar-nav-btn owner-nav-item" data-tab="settings" title="Pengaturan Toko" onclick="switchTab('settings')">
+          <span class="sidebar-ico">⚙️</span>
+          <span class="sidebar-label">Pengaturan Toko</span>
+        </button>
+        <button type="button" class="sidebar-nav-btn owner-nav-item" data-tab="access" title="Pengguna &amp; Log" onclick="switchTab('access')">
+          <span class="sidebar-ico">🛡️</span>
+          <span class="sidebar-label">Pengguna &amp; Log</span>
+        </button>
+      </nav>
 
-      <button type="button" class="btn btn-danger btn-sm" onclick="handleLogout()">
-        🔒 Keluar
-      </button>
-    </div>
-  </header>
+      <div class="sidebar-footer">
+        <div id="activeUserBadge" class="sidebar-user-card" title="Akun Aktif">
+          <span class="sidebar-user-dot"></span>
+          <span class="sidebar-user-name" id="activeUserText">Pengguna Aktif</span>
+        </div>
+        <button type="button" class="btn btn-sm sidebar-logout-btn" onclick="handleLogout()" title="Keluar &amp; Kunci Aplikasi">
+          <span>🔒</span>
+          <span class="sidebar-logout-label">Keluar</span>
+        </button>
+      </div>
+    </aside>
 
-  <!-- NAVIGATION MENU UTAMA -->
-  <nav class="nav-bar" aria-label="Menu Utama Wisata Parfum POS">
-    <button type="button" class="nav-btn" data-tab="summary" onclick="switchTab('summary')">
-      📊 Dashboard &amp; Laporan
-    </button>
-    <button type="button" class="nav-btn active" data-tab="pos" onclick="switchTab('pos')">
-      🛒 Kasir (POS)
-    </button>
-    <button type="button" class="nav-btn" data-tab="finance" onclick="switchTab('finance')">
-      💼 Keuangan &amp; Tutup Buku
-    </button>
-    <button type="button" class="nav-btn" data-tab="products" onclick="switchTab('products')">
-      🧴 Produk &amp; Harga (<span id="navCountProd">0</span>)
-    </button>
-    <button type="button" class="nav-btn" data-tab="crm" onclick="switchTab('crm')">
-      👥 Pelanggan &amp; Tim
-    </button>
-    <button type="button" class="nav-btn owner-nav-item" data-tab="ownerhub" onclick="switchTab('ownerhub')">
-      ⚙️ Panel Pemilik <span class="lock-tag">Pemilik</span>
-    </button>
-  </nav>
+    <!-- AREA KERJA KANAN (TOPBAR + KONTEN UTAMA) -->
+    <div class="app-workspace">
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button type="button" class="sidebar-toggle-btn" id="btnToggleSidebar" onclick="toggleAppSidebar()" title="Tampilkan / Perkecil Menu Samping" aria-label="Toggle Menu Samping">☰</button>
+          <div class="topbar-title-wrap">
+            <div class="topbar-page-title" id="topbarPageTitle">Kasir (POS)</div>
+            <div class="topbar-sub" id="hdrBrandSub">Wisata Parfum • WA: 085692009910 • Email: wisataparfum10@gmail.com</div>
+          </div>
+        </div>
 
-  <!-- BOTTOM NAVIGATION BAR KHUSUS MOBILE & TABLET -->
-  <div class="mobile-bottom-nav">
-    <button type="button" class="mob-nav-item" data-mob-tab="summary" onclick="switchTab('summary')">
-      <span>📊</span><span>Dashboard</span>
-    </button>
-    <button type="button" class="mob-nav-item active" data-mob-tab="pos" onclick="switchTab('pos')">
-      <span>🛒</span><span>Kasir</span>
-    </button>
-    <button type="button" class="mob-nav-item" data-mob-tab="finance" onclick="switchTab('finance')">
-      <span>💼</span><span>Keuangan</span>
-    </button>
-    <button type="button" class="mob-nav-item" data-mob-tab="products" onclick="switchTab('products')">
-      <span>🧴</span><span>Produk</span>
-    </button>
-    <button type="button" class="mob-nav-item" data-mob-tab="crm" onclick="switchTab('crm')">
-      <span>👥</span><span>Pelanggan</span>
-    </button>
-    <button type="button" class="mob-nav-item owner-nav-item" data-mob-tab="ownerhub" onclick="switchTab('ownerhub')">
-      <span>⚙️</span><span>Pemilik</span>
-    </button>
-  </div>
+        <div class="topbar-actions">
+          <select id="headerThemeSelect" class="select" style="width:auto;min-height:34px;padding:4px 10px;font-size:11.5px;font-weight:700;" onchange="applyTheme(this.value)" title="Pilih Mode Terang atau Mode Gelap">
+            <option value="light">☀️ Terang</option>
+            <option value="dark">🌙 Gelap</option>
+          </select>
 
-  <!-- FLOATING CART BAR DI MOBILE -->
-  <div id="mobileCartFab" class="mobile-cart-fab" onclick="scrollToCartPanel()">
-    <span>🛍️ Keranjang Nota (<span id="mobCartCount">0</span> item)</span>
-    <span class="mono" id="mobCartTotal">Rp 0 →</span>
-  </div>
+          <button type="button" class="btn btn-primary btn-sm owner-only-el" id="btnCloudSyncMaster" onclick="syncMasterDataWithCloud(true)" title="Sinkronkan seluruh tabel database ke Supabase Cloud">
+            ☁️ Sinkron Cloud
+          </button>
 
-  <main class="main-container">
+          <button type="button" class="btn btn-sm" onclick="openPdfReportModal('CURRENT')">
+            🖨️ Laporan PDF
+          </button>
+
+          <button type="button" class="btn btn-gold btn-sm" onclick="openInstallPwaModal()" title="Instal Aplikasi Wisata Parfum POS ke Perangkat">
+            📲 Instal App
+          </button>
+        </div>
+      </header>
+
+      <main class="main-container">
     <div id="uxLiveStatusStrip" class="ux-status-strip">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <span class="badge badge-lau" id="uxCloudConnBadge">☁️ Menghubungkan Cloud...</span>
@@ -3083,8 +3096,8 @@ table.data-table thead th {
             <div class="field-group" style="margin-bottom:8px;">
               <label class="field-label">Template Warna Tampilan Default</label>
               <select id="setDefaultTheme" class="select" onchange="applyTheme(this.value)">
-                <option value="light">☀️ Mode Terang — Emerald &amp; Gold</option>
-                <option value="dark">🌙 Mode Gelap — Deep Emerald Dark</option>
+                <option value="light">☀️ Mode Terang — Ivory &amp; Royal Gold</option>
+                <option value="dark">🌙 Mode Gelap — Obsidian &amp; Gold</option>
               </select>
             </div>
             <div class="field-group" style="margin-bottom:8px;">
@@ -3680,7 +3693,37 @@ table.data-table thead th {
       </div>
     </section>
 
-  </main>
+      </main>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION BAR KHUSUS MOBILE & TABLET -->
+  <div class="mobile-bottom-nav">
+    <button type="button" class="mob-nav-item" data-mob-tab="summary" onclick="switchTab('summary')">
+      <span>📊</span><span>Dashboard</span>
+    </button>
+    <button type="button" class="mob-nav-item active" data-mob-tab="pos" onclick="switchTab('pos')">
+      <span>🛒</span><span>Kasir</span>
+    </button>
+    <button type="button" class="mob-nav-item" data-mob-tab="finance" onclick="switchTab('finance')">
+      <span>💼</span><span>Keuangan</span>
+    </button>
+    <button type="button" class="mob-nav-item" data-mob-tab="products" onclick="switchTab('products')">
+      <span>🧴</span><span>Produk</span>
+    </button>
+    <button type="button" class="mob-nav-item" data-mob-tab="crm" onclick="switchTab('crm')">
+      <span>👥</span><span>Pelanggan</span>
+    </button>
+    <button type="button" class="mob-nav-item owner-nav-item" data-mob-tab="ownerhub" onclick="switchTab('ownerhub')">
+      <span>⚙️</span><span>Pemilik</span>
+    </button>
+  </div>
+
+  <!-- FLOATING CART BAR DI MOBILE -->
+  <div id="mobileCartFab" class="mobile-cart-fab" onclick="scrollToCartPanel()">
+    <span>🛍️ Keranjang Nota (<span id="mobCartCount">0</span> item)</span>
+    <span class="mono" id="mobCartTotal">Rp 0 →</span>
+  </div>
 </div>
 
 <!-- =========================================================================

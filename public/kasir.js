@@ -110,7 +110,7 @@ function applyTheme(themeName) {
   if (setSel) setSel.value = t;
   const metaColor = document.getElementById('metaThemeColor');
   if (metaColor) {
-    metaColor.setAttribute('content', t === 'dark' ? '#0C1513' : '#133a34');
+    metaColor.setAttribute('content', t === 'dark' ? '#0E0D0B' : '#141210');
   }
   saveState();
 }
@@ -182,10 +182,10 @@ function getDailyTrxCountToday() {
 }
 
 function makePerfumeSvgDataUri(kode, kat) {
-  const bg = kat === 'CLASSIC' ? '#E5EEF9' : (kat === 'LAUNDRY' ? '#E3F3EC' : '#E5F0EC');
-  const fg = kat === 'CLASSIC' ? '#1D4ED8' : (kat === 'LAUNDRY' ? '#059669' : '#1B5E4B');
+  const bg = kat === 'CLASSIC' ? '#E5EEF9' : (kat === 'LAUNDRY' ? '#E3F3EC' : '#FBF4E2');
+  const fg = kat === 'CLASSIC' ? '#1D4ED8' : (kat === 'LAUNDRY' ? '#059669' : '#B48216');
   const short = (kode || 'WP').slice(0, 7);
-  const svg = ("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\" viewBox=\"0 0 80 80\"><rect width=\"80\" height=\"80\" rx=\"14\" fill=\"" + (bg) + "\"/><rect x=\"31\" y=\"12\" width=\"18\" height=\"8\" rx=\"3\" fill=\"#C79347\"/><rect x=\"22\" y=\"22\" width=\"36\" height=\"44\" rx=\"9\" fill=\"#FFFFFF\" stroke=\"" + (fg) + "\" stroke-width=\"2.5\"/><text x=\"40\" y=\"47\" text-anchor=\"middle\" fill=\"" + (fg) + "\" font-family=\"sans-serif\" font-weight=\"800\" font-size=\"10\">" + (short) + "</text></svg>");
+  const svg = ("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\" viewBox=\"0 0 80 80\"><rect width=\"80\" height=\"80\" rx=\"14\" fill=\"" + (bg) + "\"/><rect x=\"31\" y=\"12\" width=\"18\" height=\"8\" rx=\"3\" fill=\"#D4A437\"/><rect x=\"22\" y=\"22\" width=\"36\" height=\"44\" rx=\"9\" fill=\"#FFFFFF\" stroke=\"" + (fg) + "\" stroke-width=\"2.5\"/><text x=\"40\" y=\"47\" text-anchor=\"middle\" fill=\"" + (fg) + "\" font-family=\"sans-serif\" font-weight=\"800\" font-size=\"10\">" + (short) + "</text></svg>");
   return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
 }
 
@@ -438,9 +438,49 @@ function executeBulkStockUpdate() {
 }
 
 // ============================================================================
-// NAVIGASI TAB & SUBTAB
+// NAVIGASI SIDEBAR SAMPING, TAB & SUBTAB
 // ============================================================================
 let currentActiveTab = 'pos';
+
+const PAGE_TAB_TITLES = {
+  summary: 'Dashboard & Laporan',
+  pos: 'Kasir (POS)',
+  finance: 'Keuangan & Tutup Buku',
+  products: 'Produk & Harga',
+  crm: 'Pelanggan & Tim',
+  privacy: 'Formula, HPP & Pemasok',
+  paygateway: 'QRIS & Pembayaran',
+  waemail: 'Email & WhatsApp',
+  excel: 'Ekspor & Impor Excel',
+  settings: 'Pengaturan Toko',
+  access: 'Pengguna & Log'
+};
+
+function toggleAppSidebar() {
+  const shell = document.getElementById('appProtectedShell');
+  if (!shell) return;
+  if (window.innerWidth <= 960) {
+    shell.classList.toggle('mobile-sidebar-open');
+  } else {
+    const collapsed = shell.classList.toggle('sidebar-collapsed');
+    try { localStorage.setItem('kasir-sidebar-collapsed', collapsed ? '1' : '0'); } catch (_) {}
+  }
+}
+
+function closeMobileSidebar() {
+  const shell = document.getElementById('appProtectedShell');
+  if (shell) shell.classList.remove('mobile-sidebar-open');
+}
+
+function restoreSidebarState() {
+  const shell = document.getElementById('appProtectedShell');
+  if (!shell) return;
+  try {
+    if (window.innerWidth > 960 && localStorage.getItem('kasir-sidebar-collapsed') === '1') {
+      shell.classList.add('sidebar-collapsed');
+    }
+  } catch (_) {}
+}
 
 function switchTab(tabId) {
   const ownerOnlyTabs = ['ownerhub', 'privacy', 'excel', 'settings', 'paygateway', 'waemail', 'access'];
@@ -449,7 +489,7 @@ function switchTab(tabId) {
     return;
   }
 
-  // Jika user klik "Panel Pemilik" (ownerhub), buka default ke 'privacy'
+  // Jika user klik "Panel Pemilik" (ownerhub) dari mobile bottom nav, buka default ke 'privacy'
   let targetSection = tabId === 'ownerhub' ? 'privacy' : tabId;
   const isOwnerHubChild = ['privacy', 'paygateway', 'waemail', 'excel', 'settings', 'access'].indexOf(targetSection) !== -1;
 
@@ -457,6 +497,9 @@ function switchTab(tabId) {
   try { sessionStorage.setItem('kasir-active-tab', targetSection); } catch (_) {}
   const activeTopNavKey = isOwnerHubChild ? 'ownerhub' : targetSection;
 
+  document.querySelectorAll('.sidebar-nav-btn').forEach(function(btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-tab') === targetSection);
+  });
   document.querySelectorAll('.nav-btn').forEach(function(btn) {
     btn.classList.toggle('active', btn.getAttribute('data-tab') === activeTopNavKey);
   });
@@ -467,10 +510,17 @@ function switchTab(tabId) {
     sec.classList.toggle('active', sec.id === ('sec-' + targetSection));
   });
 
-  // Tampilkan sub-menu bar Panel Pemilik hanya saat membuka salah satu tab di dalam Panel Pemilik
+  const topbarTitle = document.getElementById('topbarPageTitle');
+  if (topbarTitle) {
+    topbarTitle.textContent = PAGE_TAB_TITLES[targetSection] || 'Wisata Parfum POS';
+  }
+
+  closeMobileSidebar();
+
+  // Tampilkan sub-menu bar Panel Pemilik hanya saat membuka salah satu tab di dalam Panel Pemilik (berguna di mobile)
   const hubBar = document.getElementById('ownerHubSubmenuBar');
   if (hubBar) {
-    hubBar.style.display = (isOwnerHubChild && isOwnerLoggedIn()) ? 'flex' : 'none';
+    hubBar.style.display = (isOwnerHubChild && isOwnerLoggedIn() && window.innerWidth <= 960) ? 'flex' : 'none';
     const hubMap = {
       privacy: 'hubBtnPrivacy',
       paygateway: 'hubBtnPaygateway',
@@ -1777,7 +1827,7 @@ function renderSummaryCharts(rows) {
         datasets: [{
           label: 'Total Omzet (Rp)',
           data: methodTotals,
-          backgroundColor: ['#0F766E', '#F59E0B', '#2563EB', '#8B5CF6', '#10B981', '#EF4444'],
+          backgroundColor: ['#B48216', '#D4A437', '#1C1915', '#2563EB', '#059669', '#DC2626'],
           borderRadius: 6
         }]
       },
@@ -1804,7 +1854,7 @@ function renderSummaryCharts(rows) {
         datasets: [{
           label: 'Omzet per Sales (Rp)',
           data: salesTotals,
-          backgroundColor: '#0D9488',
+          backgroundColor: '#B48216',
           borderRadius: 6
         }]
       },
@@ -5198,6 +5248,7 @@ function initUxComfortHelpers() {
   // Pintasan Keyboard Nyaman Pengguna: "/" fokus cari parfum, "Esc" tutup modal aktif
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
+      closeMobileSidebar();
       document.querySelectorAll('.modal-backdrop.open').forEach(function(m) {
         m.classList.remove('open');
       });
@@ -5263,6 +5314,7 @@ window.addEventListener('DOMContentLoaded', function() {
   initMasterData();
   setupPwaInstallability();
   applyTheme(appState.settings.theme || 'light');
+  restoreSidebarState();
   populatePosDropdowns();
   recalcPosCart();
   loadSettingsToForm();
