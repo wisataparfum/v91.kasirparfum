@@ -35,7 +35,7 @@ app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 app.get('/health', (_req, res) => {
   res.json({
     status: 'ok',
-    app: 'v91.kasirparfum-backend',
+    app: 'wisata-parfum-pos',
     env: process.env.VERCEL ? 'vercel-serverless' : 'node-server',
     supabaseConfigured: Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY),
     timestamp: new Date().toISOString()
@@ -60,7 +60,7 @@ app.use((err, _req, res, _next) => {
 
 if (!process.env.VERCEL) {
   app.listen(PORT, () => {
-    console.log(`[v91.kasirparfum] Backend Node.js berjalan di http://localhost:${PORT}`);
+    console.log(`[Wisata Parfum POS] Server berjalan di http://localhost:${PORT}`);
   });
 }
 

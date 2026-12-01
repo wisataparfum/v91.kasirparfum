@@ -27,7 +27,7 @@ async function saveAppSettingsV91(payload) {
   const publicRows = [
     ['STOCK_MODE', String(settings.stockMode || 'WITH_STOCK')],
     ['DEFAULT_THEME', String(settings.theme || 'light')],
-    ['APP_NAME', String(settings.appName || 'v91.kasirparfum')],
+    ['APP_NAME', String(settings.appName || 'Wisata Parfum POS')],
     ['STORE_NAME', String(settings.storeName || 'WISATA PARFUM')],
     ['STORE_ADDRESS', String(settings.storeAddress || '')],
     ['RECEIPT_FOOTER', String(settings.receiptFooter || '')],
@@ -36,7 +36,7 @@ async function saveAppSettingsV91(payload) {
     ['WA_TEMPLATE', String(settings.waTemplate || '')],
     ['WA_CLOSING', String(settings.waClosing || '')],
     ['EMAIL_SENDER', String(settings.emailSender || 'wisataparfum10@gmail.com')],
-    ['EMAIL_SENDER_NAME', String(settings.emailSenderName || 'WISATA PARFUM (v91.kasirparfum)')],
+    ['EMAIL_SENDER_NAME', String(settings.emailSenderName || 'Wisata Parfum')],
     ['EMAIL_SMTP_USER', String(settings.emailSender || 'wisataparfum10@gmail.com')],
     ['EMAIL_SUBJECT', String(settings.emailSubject || '')],
     ['EMAIL_TEMPLATE', String(settings.emailTemplate || '')],

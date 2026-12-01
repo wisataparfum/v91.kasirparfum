@@ -1,11 +1,6 @@
 
 // ============================================================================
-// EMBEDDED MASTER PAYLOAD DARI EXCEL v91.wisataparfum databse.xlsx
-// ============================================================================
-
-
-// ============================================================================
-// STATE UTAMA & HYDRATION DATA LENGKAP
+// WISATA PARFUM POS — STATE UTAMA & HYDRATION DATA LENGKAP
 // ============================================================================
 let appState = {
   currentUser: null, // Wajib login di awal untuk membuka dashboard & menu
@@ -13,24 +8,24 @@ let appState = {
   settings: {
     theme: 'light',
     stockMode: 'WITH_STOCK', // 'WITH_STOCK' atau 'NO_STOCK'
-    appName: 'v91.kasirparfum',
+    appName: 'Wisata Parfum POS',
     storeName: 'WISATA PARFUM',
     storeAddress: 'Jl. Raya Cipayung, Jakarta Timur • Telp/WA: 085692009910',
     bestSellers: 'PRE-00023,PRE-00172,PRE-00087',
     receiptFooter: 'Terima kasih telah berbelanja di Wisata Parfum.\nGaransi wangi tahan lama & kualitas bibit terbaik.\nWA Order: 085692009910 • Email: wisataparfum10@gmail.com',
     waPhone: '085692009910',
-    waGreeting: 'Halo Kak *{pelanggan}*, terima kasih telah berbelanja di *WISATA PARFUM ({nama_aplikasi})* 🌸',
+    waGreeting: 'Halo Kak *{pelanggan}*, terima kasih telah berbelanja di *{nama_aplikasi}* 🌸',
     waTemplate: '{sapaan}\n\n*NOTA DIGITAL PEMBELIAN PARFUM*\n• *No. Nota:* {no_nota}\n• *Tanggal:* {tanggal}\n• *Dilayani Oleh:* {kasir}\n\n*RINCIAN PESANAN:*\n{rincian_item}\n\n• *Subtotal:* {subtotal}\n• *Diskon:* {diskon}\n• *TOTAL BAYAR:* *{total}*\n• *Metode Bayar:* {metode}\n• *Kembalian:* {kembalian}\n\n{penutup}\n_Hotline WA: 085692009910 | Email: wisataparfum10@gmail.com_',
     waClosing: 'Simpan nota digital ini sebagai bukti garansi kepuasan pelanggan Wisata Parfum. Ditunggu kunjungan berikutnya ya Kak! 🙏✨',
     emailSender: 'wisataparfum10@gmail.com',
-    emailSenderName: 'WISATA PARFUM (v91.kasirparfum)',
+    emailSenderName: 'Wisata Parfum',
     integration: {
       emailLoggedIn: false,
-      emailAuthMode: 'GAS_NATIVE',
+      emailAuthMode: 'APP_PASSWORD',
       emailPasskey: '',
-      emailQuota: 100,
+      emailQuota: 500,
       waLinked: false,
-      waDeviceName: 'Chrome POS Wisata Parfum (085692009910)',
+      waDeviceName: 'Kasir Web Wisata Parfum (085692009910)',
       waSessionId: '',
       waGatewayUrl: '',
       waGatewayToken: '',
@@ -39,7 +34,7 @@ let appState = {
       autoCcOwnerEmail: true
     },
     autoDispatchLogs: [],
-    emailSubject: 'Nota Digital Pembelian {no_nota} - WISATA PARFUM (v91.kasirparfum)',
+    emailSubject: 'Nota Digital Pembelian {no_nota} - Wisata Parfum',
     emailTemplate: 'Yth. Bapak/Ibu {pelanggan},\n\nTerima kasih atas kepercayaan Anda berbelanja di WISATA PARFUM.\nBerikut adalah rincian Nota Digital transaksi Anda:\n\n--------------------------------------------\nNOMOR NOTA : {no_nota}\nTANGGAL    : {tanggal}\nKASIR/SALES: {kasir}\nMETODE     : {metode}\n--------------------------------------------\nRINCIAN PRODUK & VARIAN:\n{rincian_item}\n--------------------------------------------\nSUBTOTAL   : {subtotal}\nDISKON     : {diskon}\nTOTAL BAYAR: {total}\nKEMBALIAN  : {kembalian}\n--------------------------------------------\n\nSalam Harum & Elegan,\nManajemen WISATA PARFUM\nWhatsApp Resmi : 085692009910\nEmail Resmi    : wisataparfum10@gmail.com'
   },
   products: [],
@@ -114,7 +109,7 @@ function applyTheme(themeName) {
   if (setSel) setSel.value = t;
   const metaColor = document.getElementById('metaThemeColor');
   if (metaColor) {
-    metaColor.setAttribute('content', t === 'dark' ? '#0D1718' : '#38A39D');
+    metaColor.setAttribute('content', t === 'dark' ? '#0C1513' : '#133a34');
   }
   saveState();
 }
@@ -186,10 +181,10 @@ function getDailyTrxCountToday() {
 }
 
 function makePerfumeSvgDataUri(kode, kat) {
-  const bg = kat === 'CLASSIC' ? '#DBEAFE' : (kat === 'LAUNDRY' ? '#D1FAE5' : '#CCFBF1');
-  const fg = kat === 'CLASSIC' ? '#1D4ED8' : (kat === 'LAUNDRY' ? '#047857' : '#0F766E');
-  const short = (kode || 'V91').slice(0, 7);
-  const svg = ("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\" viewBox=\"0 0 80 80\"><rect width=\"80\" height=\"80\" rx=\"14\" fill=\"" + (bg) + "\"/><rect x=\"31\" y=\"12\" width=\"18\" height=\"8\" rx=\"3\" fill=\"#F59E0B\"/><rect x=\"22\" y=\"22\" width=\"36\" height=\"44\" rx=\"9\" fill=\"#FFFFFF\" stroke=\"" + (fg) + "\" stroke-width=\"2.5\"/><text x=\"40\" y=\"47\" text-anchor=\"middle\" fill=\"" + (fg) + "\" font-family=\"sans-serif\" font-weight=\"800\" font-size=\"10\">" + (short) + "</text></svg>");
+  const bg = kat === 'CLASSIC' ? '#E5EEF9' : (kat === 'LAUNDRY' ? '#E3F3EC' : '#E5F0EC');
+  const fg = kat === 'CLASSIC' ? '#1D4ED8' : (kat === 'LAUNDRY' ? '#059669' : '#1B5E4B');
+  const short = (kode || 'WP').slice(0, 7);
+  const svg = ("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\" viewBox=\"0 0 80 80\"><rect width=\"80\" height=\"80\" rx=\"14\" fill=\"" + (bg) + "\"/><rect x=\"31\" y=\"12\" width=\"18\" height=\"8\" rx=\"3\" fill=\"#C79347\"/><rect x=\"22\" y=\"22\" width=\"36\" height=\"44\" rx=\"9\" fill=\"#FFFFFF\" stroke=\"" + (fg) + "\" stroke-width=\"2.5\"/><text x=\"40\" y=\"47\" text-anchor=\"middle\" fill=\"" + (fg) + "\" font-family=\"sans-serif\" font-weight=\"800\" font-size=\"10\">" + (short) + "</text></svg>");
   return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
 }
 
@@ -234,8 +229,18 @@ function updateRoleUI() {
 
   const stockBadge = document.getElementById('hdrStockModeBadge');
   if (stockBadge) {
-    stockBadge.textContent = appState.settings.stockMode === 'NO_STOCK' ? '♾️ MODE TANPA STOK' : '📦 MODE DENGAN STOK';
+    stockBadge.textContent = appState.settings.stockMode === 'NO_STOCK' ? '♾️ TANPA STOK' : '📦 STOK AKTIF';
   }
+
+  const hdrTitleEl = document.getElementById('hdrBrandTitle');
+  const hdrSubEl = document.getElementById('hdrBrandSub');
+  const appTitle = appState.settings.appName || 'Wisata Parfum POS';
+  const storeLabel = appState.settings.storeName || 'WISATA PARFUM';
+  if (hdrTitleEl) hdrTitleEl.textContent = appTitle;
+  if (hdrSubEl) {
+    hdrSubEl.textContent = storeLabel + ' • WA: ' + (appState.settings.waPhone || '085692009910') + ' • Email: ' + (appState.settings.emailSender || 'wisataparfum10@gmail.com');
+  }
+  document.title = appTitle + ' — Sistem Kasir & Inventaris Parfum';
 
   // SEMBUNYIKAN MENU KHUSUS PEMILIK JIKA LOGIN KASIR:
   // (Data Privacy, Ekspor Impor, Setting Web/WA/Email, Akses Login)
@@ -277,9 +282,9 @@ function completeUserLoginSession(userObj) {
     role: userObj.role,
     namaLengkap: userObj.namaLengkap
   };
-  addActivityLog('USER_LOGIN', '-', userObj.role + ' (' + userObj.namaLengkap + ') berhasil login ke dashboard');
+  addActivityLog('USER_LOGIN', '-', userObj.role + ' (' + userObj.namaLengkap + ') berhasil login');
   updateRoleUI();
-  switchTab('summary');
+  switchTab(isOwnerLoggedIn() ? 'summary' : 'pos');
   showToast('Selamat datang, ' + userObj.namaLengkap + ' (' + userObj.role + ')');
 }
 
@@ -573,6 +578,12 @@ function renderPosCatalog() {
 
   const grid = document.getElementById('posCatalogGrid');
   const slice = paginateArray('posCatalog', filtered, 12, 'posCatalogPagination', 'renderPosCatalog');
+  if (slice.length === 0) {
+    grid.innerHTML = sanitizeKasirMarkup(
+      '<div class="empty-state-box"><strong>Parfum tidak ditemukan</strong>Coba ubah kata kunci pencarian, kategori, atau filter gender.</div>'
+    );
+    return;
+  }
   grid.innerHTML = sanitizeKasirMarkup(slice.map(p => {
     const variants = getVariantsForProductCategory(p.kategori);
     const selectedVarId = posProductVariantSelection[p.kode] || (variants[2] ? variants[2].id : (variants[0] ? variants[0].id : ''));
@@ -584,11 +595,14 @@ function renderPosCatalog() {
       ("<option value=\"" + (v.id) + "\" " + (v.id === selectedVarId ? 'selected' : '') + ">" + (v.nama) + " — " + (formatRp(v.harga)) + "</option>")
     ).join('');
 
+    const stokVal = Number(p.stokMl) || 0;
+    const minStok = Number(p.minStokMl) || 100;
+    const stockClass = stokVal <= 0 ? 'stock-empty' : (stokVal <= minStok ? 'stock-low' : 'stock-ok');
     const stockDisplay = isNoStock
-      ? ("<span style=\"color:#10B981;font-weight:700;\">♾️ Bebas Stok</span>")
-      : ("<span>Stok: <strong class=\"mono\">" + (p.stokMl) + " ml</strong></span>");
+      ? '<span class="stock-pill stock-ok">♾️ Bebas Stok</span>'
+      : ('<span class="stock-pill ' + stockClass + '">Stok: <strong class="mono">' + stokVal + ' ml</strong></span>');
 
-    return ("\n      <div class=\"prod-card\">\n        <div class=\"prod-card-top\">\n          <img src=\"" + (imgSrc) + "\" alt=\"" + (p.nama) + "\" class=\"prod-thumb\" onerror=\"this.onerror=null;this.src='" + (fallbackSvg) + "';\">\n          <div class=\"prod-meta\">\n            <div class=\"prod-code-row\">\n              <span class=\"badge " + (badgeClass) + " mono\">" + (p.kode) + "</span>\n              <span class=\"badge badge-gender\">" + (p.gender) + "</span>\n            </div>\n            <div class=\"prod-name\" title=\"" + (p.nama) + "\">" + (p.nama) + "</div>\n            <div class=\"prod-notes\" title=\"" + (p.notesDominan) + "\">" + (p.notesDominan) + "</div>\n          </div>\n        </div>\n        <div style=\"font-size:11px;color:var(--text-secondary);display:flex;justify-content:space-between;\">\n          " + (stockDisplay) + "\n          <span>Rak: <strong class=\"mono\">" + (p.lokasiRak) + "</strong></span>\n        </div>\n        <select class=\"select\" style=\"font-size:11.5px;padding:5px 7px;min-height:33px;\" onchange=\"posProductVariantSelection['" + (p.kode) + "']=this.value\" id=\"posVarSel_" + (p.kode.replace(/\s+/g,'_')) + "\">\n          " + (optionsHtml) + "\n        </select>\n        <div style=\"display:flex;gap:6px;\">\n          <input type=\"number\" id=\"posQty_" + (p.kode.replace(/\s+/g,'_')) + "\" class=\"input mono\" value=\"1\" min=\"1\" max=\"500\" style=\"width:68px;padding:5px 7px;min-height:33px;font-size:12px;\" title=\"Jumlah Paket atau Jumlah ml\">\n          <button type=\"button\" class=\"btn btn-primary btn-sm\" style=\"flex:1;\" onclick=\"addProductToPosCart('" + (p.kode) + "')\">\n            + Keranjang\n          </button>\n        </div>\n      </div>\n    ");
+    return ("\n      <div class=\"prod-card\">\n        <div class=\"prod-card-top\">\n          <img src=\"" + (imgSrc) + "\" alt=\"" + (p.nama) + "\" class=\"prod-thumb\" onerror=\"this.onerror=null;this.src='" + (fallbackSvg) + "';\">\n          <div class=\"prod-meta\">\n            <div class=\"prod-code-row\">\n              <span class=\"badge " + (badgeClass) + " mono\">" + (p.kode) + "</span>\n              <span class=\"badge badge-gender\">" + (p.gender) + "</span>\n            </div>\n            <div class=\"prod-name\" title=\"" + (p.nama) + "\">" + (p.nama) + "</div>\n            <div class=\"prod-notes\" title=\"" + (p.notesDominan) + "\">" + (p.notesDominan) + "</div>\n          </div>\n        </div>\n        <div style=\"font-size:11px;color:var(--text-secondary);display:flex;justify-content:space-between;align-items:center;\">\n          " + (stockDisplay) + "\n          <span>Rak: <strong class=\"mono\">" + (p.lokasiRak) + "</strong></span>\n        </div>\n        <select class=\"select\" style=\"font-size:11.5px;padding:5px 7px;min-height:33px;\" onchange=\"posProductVariantSelection['" + (p.kode) + "']=this.value\" id=\"posVarSel_" + (p.kode.replace(/\s+/g,'_')) + "\">\n          " + (optionsHtml) + "\n        </select>\n        <div style=\"display:flex;gap:6px;\">\n          <input type=\"number\" id=\"posQty_" + (p.kode.replace(/\s+/g,'_')) + "\" class=\"input mono\" value=\"1\" min=\"1\" max=\"500\" style=\"width:68px;padding:5px 7px;min-height:33px;font-size:12px;\" title=\"Jumlah Paket atau Jumlah ml\">\n          <button type=\"button\" class=\"btn btn-primary btn-sm\" style=\"flex:1;\" onclick=\"addProductToPosCart('" + (p.kode) + "')\">\n            + Tambah\n          </button>\n        </div>\n      </div>\n    ");
   }).join(''));
 }
 
@@ -964,7 +978,7 @@ function buildReceipt58mmHtml(trx) {
   const s = appState.settings;
   const itemsLines = (trx.items || []).map(it => ("\n    <div style=\"margin-bottom:4px;\">\n      <div class=\"rc-bold\">" + (it.namaProduk) + "</div>\n      <div class=\"rc-row\">\n        <span>" + (it.namaVarian) + " x" + (it.qty) + "</span>\n        <span>" + (formatRp(it.subtotal)) + "</span>\n      </div>\n    </div>\n  ")).join('');
 
-  return ("\n    <div class=\"rc-center\">\n      <div class=\"rc-bold\" style=\"font-size:13px;\">[ v91 kasir ]</div>\n      <div class=\"rc-bold\" style=\"font-size:12px;\">" + (s.storeName) + "</div>\n      <div style=\"font-size:9.5px;\">" + (s.storeAddress) + "</div>\n      <div style=\"font-size:9.5px;\">WA: " + (s.waPhone) + "</div>\n      <div style=\"font-size:9.5px;\">" + (s.emailSender) + "</div>\n    </div>\n    <div class=\"rc-divider\"></div>\n    <div class=\"rc-row\"><span>Nota:</span><span class=\"rc-bold\">" + (trx.noNota) + "</span></div>\n    <div class=\"rc-row\"><span>Tgl :</span><span>" + (trx.waktu) + "</span></div>\n    <div class=\"rc-row\"><span>Plg :</span><span>" + (trx.namaPelanggan) + "</span></div>\n    <div class=\"rc-row\"><span>Ksr :</span><span>" + (trx.namaSales) + "</span></div>\n    <div class=\"rc-divider\"></div>\n    " + (itemsLines) + "\n    <div class=\"rc-divider\"></div>\n    <div class=\"rc-row\"><span>Subtotal (" + (trx.totalQty) + " item)</span><span>" + (formatRp(trx.subtotal)) + "</span></div>\n    <div class=\"rc-row\"><span>Diskon</span><span>-" + (formatRp(trx.diskon)) + "</span></div>\n    <div class=\"rc-row rc-bold\" style=\"font-size:12px;margin-top:2px;\"><span>TOTAL</span><span>" + (formatRp(trx.totalBayar)) + "</span></div>\n    <div class=\"rc-row\"><span>Bayar (" + (trx.metodeBayar) + ")</span><span>" + (formatRp(trx.uangDiterima)) + "</span></div>\n    <div class=\"rc-row\"><span>Ref PG / Status:</span><span>" + ((trx.pgId || '-') + ' / ' + (trx.pgStatus || '-')) + "</span></div>\n    <div class=\"rc-row\"><span>Kembali</span><span>" + (formatRp(trx.kembalian)) + "</span></div>\n    <div class=\"rc-divider\"></div>\n    <div class=\"rc-center\" style=\"font-size:9.5px;white-space:pre-line;\">" + (s.receiptFooter) + "</div>\n  ");
+  return ("\n    <div class=\"rc-center\">\n      <div class=\"rc-bold\" style=\"font-size:13px;letter-spacing:0.04em;\">" + (s.storeName || 'WISATA PARFUM') + "</div>\n      <div style=\"font-size:9.5px;\">" + (s.storeAddress) + "</div>\n      <div style=\"font-size:9.5px;\">WA: " + (s.waPhone) + "</div>\n      <div style=\"font-size:9.5px;\">" + (s.emailSender) + "</div>\n    </div>\n    <div class=\"rc-divider\"></div>\n    <div class=\"rc-row\"><span>Nota:</span><span class=\"rc-bold\">" + (trx.noNota) + "</span></div>\n    <div class=\"rc-row\"><span>Tgl :</span><span>" + (trx.waktu) + "</span></div>\n    <div class=\"rc-row\"><span>Plg :</span><span>" + (trx.namaPelanggan) + "</span></div>\n    <div class=\"rc-row\"><span>Ksr :</span><span>" + (trx.namaSales) + "</span></div>\n    <div class=\"rc-divider\"></div>\n    " + (itemsLines) + "\n    <div class=\"rc-divider\"></div>\n    <div class=\"rc-row\"><span>Subtotal (" + (trx.totalQty) + " item)</span><span>" + (formatRp(trx.subtotal)) + "</span></div>\n    <div class=\"rc-row\"><span>Diskon</span><span>-" + (formatRp(trx.diskon)) + "</span></div>\n    <div class=\"rc-row rc-bold\" style=\"font-size:12px;margin-top:2px;\"><span>TOTAL</span><span>" + (formatRp(trx.totalBayar)) + "</span></div>\n    <div class=\"rc-row\"><span>Bayar (" + (trx.metodeBayar) + ")</span><span>" + (formatRp(trx.uangDiterima)) + "</span></div>\n    <div class=\"rc-row\"><span>Ref / Status:</span><span>" + ((trx.pgId || '-') + ' / ' + (trx.pgStatus || '-')) + "</span></div>\n    <div class=\"rc-row\"><span>Kembali</span><span>" + (formatRp(trx.kembalian)) + "</span></div>\n    <div class=\"rc-divider\"></div>\n    <div class=\"rc-center\" style=\"font-size:9.5px;white-space:pre-line;\">" + (s.receiptFooter) + "</div>\n  ");
 }
 
 function formatDigitalNotaText(templateStr, trx) {
@@ -1127,7 +1141,7 @@ function sendDigitalReceiptEmail(mode) {
     to: target,
     cc: (appState.settings.integration && appState.settings.integration.autoCcOwnerEmail) ? appState.settings.emailSender : '',
     replyTo: appState.settings.emailSender || 'wisataparfum10@gmail.com',
-    senderName: appState.settings.emailSenderName || 'WISATA PARFUM (v91.kasirparfum)',
+    senderName: appState.settings.emailSenderName || 'Wisata Parfum',
     subject: subject,
     body: body,
     noNota: nota
@@ -1845,7 +1859,7 @@ function getReportSchemaMap() {
       getData: () => appState.priceVariants
     },
     PRIVACY: {
-      title: 'LAPORAN RAHASIA DATA PRIVACY & HARGA MODAL (KHUSUS PEMILIK)',
+      title: 'LAPORAN FORMULA, HPP & DATA RAHASIA (KHUSUS PEMILIK)',
       columns: [
         { key: 'kodeProduk', label: 'Kode Produk' },
         { key: 'brandPabrikan', label: 'Brand Pabrikan' },
@@ -2411,7 +2425,7 @@ function openPrivacyModal(kodeProduk) {
   const ex = kodeProduk ? appState.privacyData.find(d => d.kodeProduk === kodeProduk) : null;
   currentCrudContext = { type: 'PRIVACY', isEdit: Boolean(ex), key: kodeProduk };
 
-  document.getElementById('crudModalTitle').textContent = ex ? ("🔒 Edit Data Privacy & Harga Modal: " + (ex.kodeProduk)) : '➕ Tambah Data Privacy & Harga Modal';
+  document.getElementById('crudModalTitle').textContent = ex ? ("🔒 Edit Formula & HPP: " + (ex.kodeProduk)) : '➕ Tambah Formula & Harga Modal';
   document.getElementById('crudModalBody').innerHTML = (sanitizeKasirMarkup("\n    <div style=\"display:grid;grid-template-columns:1fr 1fr;gap:10px;\">\n      <div class=\"field-group\">\n        <label class=\"field-label\">Kode Produk</label>\n        <input type=\"text\" id=\"fPrivKode\" class=\"input mono\" required value=\"" + (ex ? ex.kodeProduk : '') + "\">\n      </div>\n      <div class=\"field-group\">\n        <label class=\"field-label\">Brand Pabrikan Bibit (Rahasia)</label>\n        <input type=\"text\" id=\"fPrivBrand\" class=\"input\" required value=\"" + (ex ? ex.brandPabrikan : 'LUZI') + "\">\n      </div>\n      <div class=\"field-group\">\n        <label class=\"field-label\">Nama Kode Bibit Pabrik</label>\n        <input type=\"text\" id=\"fPrivVar\" class=\"input mono\" required value=\"" + (ex ? ex.varianBibit : '') + "\">\n      </div>\n      <div class=\"field-group\">\n        <label class=\"field-label\">Inspired By (Nama Jual)</label>\n        <input type=\"text\" id=\"fPrivInsp\" class=\"input\" required value=\"" + (ex ? ex.inspiredBy : '') + "\">\n      </div>\n      <div class=\"field-group\">\n        <label class=\"field-label\">Rasio Racikan VIP</label>\n        <input type=\"text\" id=\"fPrivVip\" class=\"input\" value=\"" + (ex ? ex.rasioVIP : '65% Bibit : 35% Absolute') + "\">\n      </div>\n      <div class=\"field-group\">\n        <label class=\"field-label\">Rasio Racikan VVIP</label>\n        <input type=\"text\" id=\"fPrivVvip\" class=\"input\" value=\"" + (ex ? ex.rasioVVIP : '85% Bibit : 15% Absolute') + "\">\n      </div>\n      <div class=\"field-group\">\n        <label class=\"field-label\">Harga Modal Bibit / ml (HPP Rp)</label>\n        <input type=\"number\" id=\"fPrivModal\" class=\"input mono\" value=\"" + (ex ? ex.hargaModalMl : 1550) + "\">\n      </div>\n      <div class=\"field-group\">\n        <label class=\"field-label\">Pemasok Utama</label>\n        <input type=\"text\" id=\"fPrivSup\" class=\"input\" value=\"" + (ex ? ex.pemasok : 'PT Luzi Fragrance Indonesia') + "\">\n      </div>\n    </div>\n  "));
   document.getElementById('crudFormModal').classList.add('open');
 }
@@ -2419,14 +2433,14 @@ function openPrivacyModal(kodeProduk) {
 function deletePrivacyRecord(kodeProduk) {
   if (!isOwnerLoggedIn()) return;
   openConfirmModal(
-    'Konfirmasi Hapus Data Privacy',
-    ("Yakin ingin menghapus baris rahasia Data Privacy untuk kode \"" + (kodeProduk) + "\"?"),
+    'Konfirmasi Hapus Data Formula & HPP',
+    ("Yakin ingin menghapus data formula & HPP untuk kode \"" + (kodeProduk) + "\"?"),
     () => {
       appState.privacyData = appState.privacyData.filter(d => d.kodeProduk !== kodeProduk);
       saveState();
       callGasBackend('deleteCrudRecordV91', { type: 'PRIVACY', key: kodeProduk, username: (appState.currentUser && appState.currentUser.username) || 'prassetiosh' });
       renderPrivacyTable();
-      showToast(("Data privacy " + (kodeProduk) + " dihapus."));
+      showToast(("Data formula " + (kodeProduk) + " dihapus."));
     }
   );
 }
@@ -2810,9 +2824,9 @@ function handleCrudFormSubmit(e) {
 // ============================================================================
 function loadSettingsToForm() {
   const s = appState.settings;
-  document.getElementById('setDefaultTheme').value = s.theme || 'emerald';
+  document.getElementById('setDefaultTheme').value = s.theme === 'dark' ? 'dark' : 'light';
   document.getElementById('setStockMode').value = s.stockMode || 'WITH_STOCK';
-  document.getElementById('setAppName').value = s.appName || 'v91.kasirparfum';
+  document.getElementById('setAppName').value = s.appName || 'Wisata Parfum POS';
   document.getElementById('setStoreName').value = s.storeName || 'WISATA PARFUM';
   document.getElementById('setStoreAddress').value = s.storeAddress || '';
   document.getElementById('setReceiptFooter').value = s.receiptFooter || '';
@@ -2829,12 +2843,12 @@ function confirmSaveAppSettings() {
   if (!isOwnerLoggedIn()) return;
   openConfirmModal(
     'Konfirmasi Simpan Pengaturan Sistem',
-    'Yakin ingin menyimpan pengaturan Tema Tampilan, Mode Stok, Web App, Email (wisataparfum10@gmail.com), dan WhatsApp (085692009910)?',
+    'Yakin ingin menyimpan pengaturan Tema Tampilan, Mode Stok, Identitas Toko, Email, dan WhatsApp?',
     () => {
       const s = appState.settings;
       s.theme = document.getElementById('setDefaultTheme').value;
       s.stockMode = document.getElementById('setStockMode').value;
-      s.appName = document.getElementById('setAppName').value.trim() || 'v91.kasirparfum';
+      s.appName = document.getElementById('setAppName').value.trim() || 'Wisata Parfum POS';
       s.storeName = document.getElementById('setStoreName').value.trim() || 'WISATA PARFUM';
       s.storeAddress = document.getElementById('setStoreAddress').value.trim();
       s.receiptFooter = document.getElementById('setReceiptFooter').value;
@@ -4143,7 +4157,7 @@ function generateLightweightWaQrSvg(seedText) {
   // Generator SVG QR Code deterministik ultra-ringan (0 KB library eksternal)
   const size = 21;
   let hash = 2166136261;
-  const str = String(seedText || 'WA-V91-WISATAPARFUM');
+  const str = String(seedText || 'WA-POS-WISATAPARFUM');
   for (let i = 0; i < str.length; i++) {
     hash ^= str.charCodeAt(i);
     hash = Math.imul(hash, 16777619);
@@ -4355,12 +4369,12 @@ function renderWaEmailIntegrationPanel() {
   const emailModeEl = document.getElementById('loginEmailModeSelect');
   const emailPassEl = document.getElementById('loginEmailPassInput');
   if (emailAddrEl) emailAddrEl.value = appState.settings.emailSender || 'wisataparfum10@gmail.com';
-  if (emailNameEl) emailNameEl.value = appState.settings.emailSenderName || 'WISATA PARFUM (v91.kasirparfum)';
-  if (emailModeEl) emailModeEl.value = integ.emailAuthMode || 'GAS_NATIVE';
+  if (emailNameEl) emailNameEl.value = appState.settings.emailSenderName || 'Wisata Parfum';
+  if (emailModeEl) emailModeEl.value = integ.emailAuthMode || 'APP_PASSWORD';
   if (emailPassEl) emailPassEl.value = integ.emailPasskey || '';
 
   const quotaEl = document.getElementById('loginEmailQuotaBadge');
-  if (quotaEl) quotaEl.textContent = 'Kuota: ' + (integ.emailQuota || 100) + '/hari';
+  if (quotaEl) quotaEl.textContent = 'Kuota: ' + (integ.emailQuota || 500) + '/hari';
 
   const badgeEmail = document.getElementById('badgeEmailSessionStatus');
   const infoEmail = document.getElementById('emailLoginInfoBox');
@@ -4368,12 +4382,12 @@ function renderWaEmailIntegrationPanel() {
     badgeEmail.className = integ.emailLoggedIn ? 'badge badge-lau' : 'badge badge-gender';
     badgeEmail.textContent = integ.emailLoggedIn
       ? ('✅ Email Aktif: ' + (appState.settings.emailSender || 'wisataparfum10@gmail.com'))
-      : '🔒 Email: Belum Login';
+      : '🔒 Email: Belum Terhubung';
   }
   if (infoEmail) {
     infoEmail.innerHTML = sanitizeKasirMarkup(integ.emailLoggedIn
-      ? ('✅ Status Sesi: <strong>Terautentikasi Aktif</strong> pada <code>' + (appState.settings.emailSender || 'wisataparfum10@gmail.com') + '</code> (' + (integ.emailAuthMode === 'GAS_NATIVE' ? 'OAuth Google Apps Script' : 'App Password SMTP') + '). Pengiriman otomatis siap berjalan.')
-      : '⚠️ Status Sesi: <strong>Terputus / Belum Login</strong>. Masukkan alamat email & klik <em>"Login & Hubungkan Email"</em> untuk mengaktifkan pengiriman otomatis.');
+      ? ('✅ Status Sesi: <strong>Terautentikasi Aktif</strong> pada <code>' + (appState.settings.emailSender || 'wisataparfum10@gmail.com') + '</code> (' + (integ.emailAuthMode === 'GAS_NATIVE' ? 'Kredensial SMTP Server' : 'App Password SMTP') + '). Pengiriman otomatis siap berjalan.')
+      : '⚠️ Status Sesi: <strong>Terputus / Belum Terhubung</strong>. Masukkan alamat email & klik <em>"Login & Hubungkan Email"</em> untuk mengaktifkan pengiriman otomatis.');
   }
 
   const waPhoneEl = document.getElementById('loginWaPhoneInput');
@@ -4393,7 +4407,7 @@ function renderWaEmailIntegrationPanel() {
   }
   if (waStatusBox) {
     waStatusBox.innerHTML = sanitizeKasirMarkup(integ.waLinked
-      ? ('📱 <strong>Perangkat Tertaut:</strong> ' + (integ.waDeviceName || 'Chrome POS Wisata Parfum') + ' • Sesi <code>' + (integ.waSessionId || 'WA-V91-ACTIVE') + '</code> siap mengirim nota otomatis.')
+      ? ('📱 <strong>Perangkat Tertaut:</strong> ' + (integ.waDeviceName || 'Kasir Web Wisata Parfum') + ' • Sesi <code>' + (integ.waSessionId || 'WA-POS-ACTIVE') + '</code> siap mengirim nota otomatis.')
       : '📷 <strong>Belum Tertaut:</strong> Pindai kode QR di samping menggunakan aplikasi WhatsApp di HP (<em>Perangkat Tertaut &rarr; Tautkan Perangkat</em>) atau klik tombol <strong>Pindai / Tautkan Sesi WA</strong>.');
   }
 
@@ -4430,7 +4444,7 @@ function startWaQrCountdownTimer() {
     if (waQrSecondsLeft <= 0) {
       waQrSecondsLeft = 60;
       ensureIntegrationDefaults();
-      appState.settings.integration.waSessionId = 'WA-V91-' + Math.floor(100000 + Math.random() * 900000);
+      appState.settings.integration.waSessionId = 'WA-POS-' + Math.floor(100000 + Math.random() * 900000);
       const qrBox = document.getElementById('waQrSvgContainer');
       if (qrBox) {
         qrBox.innerHTML = sanitizeKasirMarkup(generateLightweightWaQrSvg(appState.settings.integration.waSessionId));
@@ -4446,7 +4460,7 @@ function startWaQrCountdownTimer() {
 function refreshWaQrCode() {
   if (!isOwnerLoggedIn()) return;
   ensureIntegrationDefaults();
-  appState.settings.integration.waSessionId = 'WA-V91-' + Math.floor(100000 + Math.random() * 900000);
+  appState.settings.integration.waSessionId = 'WA-POS-' + Math.floor(100000 + Math.random() * 900000);
   waQrSecondsLeft = 60;
   renderWaEmailIntegrationPanel();
   showToast('Kode QR Pemindai WhatsApp Web berhasil diperbarui!');
@@ -4480,7 +4494,7 @@ function submitOwnerEmailLogin() {
   if (!isOwnerLoggedIn()) return;
   ensureIntegrationDefaults();
   const emailAddr = (document.getElementById('loginEmailAddrInput').value || '').trim();
-  const senderName = (document.getElementById('loginEmailNameInput').value || '').trim() || 'WISATA PARFUM (v91.kasirparfum)';
+  const senderName = (document.getElementById('loginEmailNameInput').value || '').trim() || 'Wisata Parfum';
   const authMode = document.getElementById('loginEmailModeSelect').value;
   const passkey = (document.getElementById('loginEmailPassInput').value || '').trim();
 
@@ -4554,7 +4568,7 @@ function confirmWaQrScanLink() {
   appState.settings.integration.waGatewayUrl = gwUrl;
   appState.settings.integration.waGatewayToken = gwTok;
   appState.settings.integration.waDeviceName = 'WhatsApp Web POS (' + phone + ')';
-  appState.settings.integration.waSessionId = 'WA-V91-' + Math.floor(100000 + Math.random() * 900000);
+  appState.settings.integration.waSessionId = 'WA-POS-' + Math.floor(100000 + Math.random() * 900000);
 
   saveState();
   loadSettingsToForm();
@@ -4590,7 +4604,7 @@ function saveIntegrationSettingsOwner() {
   ensureIntegrationDefaults();
   toggleAutoIntegrationFlag();
   appState.settings.emailSender = (document.getElementById('loginEmailAddrInput').value || 'wisataparfum10@gmail.com').trim();
-  appState.settings.emailSenderName = (document.getElementById('loginEmailNameInput').value || 'WISATA PARFUM (v91.kasirparfum)').trim();
+  appState.settings.emailSenderName = (document.getElementById('loginEmailNameInput').value || 'Wisata Parfum').trim();
   appState.settings.waPhone = (document.getElementById('loginWaPhoneInput').value || '085692009910').trim();
   appState.settings.integration.waGatewayUrl = (document.getElementById('waGatewayUrlInput').value || '').trim();
   appState.settings.integration.waGatewayToken = (document.getElementById('waGatewayTokenInput').value || '').trim();
@@ -4659,10 +4673,10 @@ function sendTestAutoEmailNow() {
   ensureIntegrationDefaults();
   const targetEmail = (document.getElementById('loginEmailAddrInput').value || appState.settings.emailSender || 'wisataparfum10@gmail.com').trim();
   const sampleTrx = appState.transactions[0] || {
-    noNota: 'TEST-EMAIL-V91',
+    noNota: 'TEST-EMAIL-POS',
     waktu: formatDateTimeNow(),
-    namaPelanggan: 'Prassetio Sapto Harjo (Tes Otomatis)',
-    namaSales: 'Sistem Otomatis v91',
+    namaPelanggan: 'Pelanggan Uji (Tes Otomatis)',
+    namaSales: 'Sistem Wisata Parfum POS',
     metodeBayar: 'QRIS',
     items: [{ kodeProduk: 'PRE-00087', namaProduk: 'PARAYA DE MARLY', namaVarian: '50ml VVIP PREMIUM', qty: 1, volumeMl: 50, subtotal: 170000 }],
     totalQty: 1,
@@ -4679,7 +4693,7 @@ function sendTestAutoEmailNow() {
   callGasBackend('sendDigitalReceiptEmailV91', {
     to: targetEmail,
     replyTo: appState.settings.emailSender,
-    senderName: appState.settings.emailSenderName || 'WISATA PARFUM (v91.kasirparfum)',
+    senderName: appState.settings.emailSenderName || 'Wisata Parfum',
     subject: subj,
     body: body,
     noNota: sampleTrx.noNota
@@ -4702,10 +4716,10 @@ function sendTestAutoWhatsAppNow() {
   ensureIntegrationDefaults();
   const phone = normalizeWaPhoneV91(document.getElementById('loginWaPhoneInput').value || appState.settings.waPhone || '085692009910');
   const sampleTrx = appState.transactions[0] || {
-    noNota: 'TEST-WA-V91',
+    noNota: 'TEST-WA-POS',
     waktu: formatDateTimeNow(),
     namaPelanggan: 'Pelanggan VIP Wisata Parfum',
-    namaSales: 'Sistem Otomatis v91',
+    namaSales: 'Sistem Wisata Parfum POS',
     metodeBayar: 'Tunai',
     items: [{ kodeProduk: 'PRE-00087', namaProduk: 'PARAYA DE MARLY', namaVarian: '50ml VVIP PREMIUM', qty: 1, volumeMl: 50, subtotal: 170000 }],
     totalQty: 1,
@@ -4775,7 +4789,7 @@ function runAutoDispatchForTransaction(trx) {
         to: recipientEmail,
         cc: ccEmail,
         replyTo: appState.settings.emailSender || 'wisataparfum10@gmail.com',
-        senderName: appState.settings.emailSenderName || 'WISATA PARFUM (v91.kasirparfum)',
+        senderName: appState.settings.emailSenderName || 'Wisata Parfum',
         subject: subj,
         body: body,
         noNota: trx.noNota
@@ -4940,7 +4954,7 @@ function initUxComfortHelpers() {
   const connBadge = document.getElementById('uxCloudConnBadge');
   if (connBadge) {
     connBadge.className = 'badge badge-lau';
-    connBadge.textContent = 'Supabase';
+    connBadge.textContent = '☁️ Terhubung • Supabase Cloud';
   }
   const updateClock = function() {
     const el = document.getElementById('uxLiveClockText');

@@ -53,7 +53,7 @@ async function verifyAndLoginEmailV91(payload) {
     (payload && payload.email) || process.env.SMTP_USER || 'wisataparfum10@gmail.com'
   ).trim();
   const senderName = String(
-    (payload && payload.senderName) || 'WISATA PARFUM (v91.kasirparfum)'
+    (payload && payload.senderName) || 'Wisata Parfum'
   ).trim();
   const authMode = String((payload && payload.authMode) || 'APP_PASSWORD');
   const rawPasskey = String((payload && payload.passkey) || '').trim();
@@ -118,7 +118,7 @@ async function sendDigitalReceiptEmailV91(payload) {
   const ccOwner = String((payload && payload.cc) || '').trim();
   const subject = String((payload && payload.subject) || 'Nota Digital Pembelian - WISATA PARFUM');
   const body = String((payload && payload.body) || '');
-  const senderName = String((payload && payload.senderName) || 'WISATA PARFUM (v91.kasirparfum)');
+  const senderName = String((payload && payload.senderName) || 'Wisata Parfum');
   const replyToAddr = String((payload && payload.replyTo) || '').trim();
 
   if (!recipient || !recipient.includes('@')) {

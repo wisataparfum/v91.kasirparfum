@@ -1,13 +1,13 @@
 {
   "id": "/",
   "name": "Wisata Parfum POS",
-  "short_name": "Wisata POS",
+  "short_name": "Wisata Parfum",
   "lang": "id",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "theme_color": "#133a34",
-  "background_color": "#f2f4ef",
+  "background_color": "#f3f6f3",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }

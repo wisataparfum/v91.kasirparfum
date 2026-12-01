@@ -1,62 +1,292 @@
+/* ============================================================================
+   WISATA PARFUM POS — DESIGN SYSTEM (LUXURY EMERALD & CHAMPAGNE GOLD)
+   ============================================================================ */
+:root,
 html[data-theme="light"] {
-  --bg-page: #f2f4ef;
-  --bg-header: linear-gradient(135deg, #12352f, #205047);
-  --bg-subtle: #f3f6f1;
-  --bg-soft-accent: #e7f1ec;
-  --bg-soft-secondary: #f8efdf;
-  --text-main: #1b2e28;
-  --text-secondary: #435a51;
-  --text-muted: #526961;
-  --primary: #226451;
-  --primary-hover: #184c3e;
-  --primary-light: #deeee5;
-  --accent: #23604e;
-  --accent-light: #dcece4;
-  --border-color: #dbe4dc;
-  --border-strong: #c9d6cd;
-  --table-head-bg: #edf3ed;
-  --table-foot-bg: #e7f1ec;
+  --bg-page: #F3F6F3;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EFF4F0;
+  --bg-soft-accent: #E6F1EC;
+  --bg-soft-secondary: #FBF4E7;
+  --bg-header: linear-gradient(135deg, #0F2E28 0%, #17453C 55%, #1F594E 100%);
+  --text-header: #FFFFFF;
+  --text-main: #162621;
+  --text-secondary: #3E554D;
+  --text-muted: #5F766E;
+  --primary: #1B5E4B;
+  --primary-hover: #14493A;
+  --primary-light: #DCEEE6;
+  --accent: #B8863D;
+  --accent-light: #F5E6CB;
+  --border-color: #DCE5DE;
+  --border-strong: #C4D4C9;
+  --table-head-bg: #ECF3EE;
+  --table-foot-bg: #E4EFE9;
+  --input-bg: #FFFFFF;
+  --shadow-sm: 0 2px 8px rgba(16, 40, 33, 0.045);
+  --shadow-md: 0 8px 22px rgba(16, 40, 33, 0.08);
+  --shadow-lg: 0 18px 42px rgba(16, 40, 33, 0.14);
 }
+
 html[data-theme="dark"] {
-  --bg-page: #101a17;
-  --bg-surface: #172722;
-  --bg-header: linear-gradient(135deg, #102b24, #20483e);
-  --bg-subtle: #1c3029;
-  --primary: #27745d;
-  --primary-hover: #225f4e;
-  --accent: #93d7ba;
-  --text-muted: #a1baaf;
-  --border-color: #30453d;
-  --border-strong: #3b544a;
+  --bg-page: #0C1513;
+  --bg-surface: #13211D;
+  --bg-subtle: #192B26;
+  --bg-soft-accent: #18342D;
+  --bg-soft-secondary: #2A2316;
+  --bg-header: linear-gradient(135deg, #0A1B17 0%, #122F28 55%, #1A4238 100%);
+  --text-header: #F2F9F6;
+  --text-main: #E7F2EE;
+  --text-secondary: #B7CCC4;
+  --text-muted: #88A299;
+  --primary: #2D9376;
+  --primary-hover: #247A62;
+  --primary-light: #163B31;
+  --accent: #D7A862;
+  --accent-light: #352B1B;
+  --border-color: #243A34;
+  --border-strong: #324F47;
+  --table-head-bg: #172924;
+  --table-foot-bg: #17342C;
+  --input-bg: #0F1B18;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.34);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.62);
 }
+
+/* AUTH GATE */
 .auth-gate-screen {
   min-height: 100dvh;
-  background: radial-gradient(ellipse at 85% 5%, #cddecd65, transparent 54%),
-              radial-gradient(ellipse at 10% 95%, #cfa96830, transparent 42%),
-              var(--bg-page);
+  background:
+    radial-gradient(ellipse at 85% 8%, rgba(27, 94, 75, 0.14), transparent 52%),
+    radial-gradient(ellipse at 12% 92%, rgba(207, 169, 104, 0.18), transparent 46%),
+    var(--bg-page) !important;
 }
-.auth-gate-card { border-top: 0; border-radius: 22px; }
-.auth-gate-top { padding: 32px 24px 25px; }
-.login-logo { display: block; margin: 0 auto 12px; }
-.login-heading { font-size: clamp(25px, 5vw, 31px); line-height: 1.2; letter-spacing: -0.04em; }
-.auth-gate-top p { color: #e3eee8; }
-.auth-gate-body { padding: 26px; }
-.brand-logo-svg { border-radius: 12px; }
-.btn, .nav-btn { min-height: 36px; }
-.btn:focus-visible, .nav-btn:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {
-  outline: 2px solid #bf8b45;
+
+.auth-gate-card {
+  border-top: 0 !important;
+  border-radius: 22px !important;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+}
+
+.auth-gate-top {
+  padding: 30px 24px 24px !important;
+  position: relative;
+}
+
+.login-logo {
+  display: block;
+  margin: 0 auto 12px;
+  border-radius: 16px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+}
+
+.login-heading {
+  font-size: clamp(23px, 4.8vw, 29px);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  color: #FFFFFF;
+}
+
+.auth-gate-top p {
+  color: rgba(235, 245, 240, 0.88);
+  font-size: 12.5px;
+  margin-top: 4px;
+}
+
+.auth-gate-body {
+  padding: 24px 26px 26px !important;
+}
+
+.auth-helper-hint {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+  line-height: 1.45;
+}
+
+.input-pw-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-pw-wrap .input {
+  padding-right: 42px;
+}
+
+.input-pw-toggle {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: 7px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.input-pw-toggle:hover {
+  background: var(--bg-subtle);
+  color: var(--text-main);
+}
+
+/* HEADER & BRANDING */
+.brand-logo-svg {
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+}
+
+.brand-badge {
+  background: rgba(234, 199, 143, 0.18) !important;
+  border: 1px solid rgba(234, 199, 143, 0.42) !important;
+  color: #F6DFAF !important;
+}
+
+/* REFINED BUTTONS & INTERACTIONS */
+.btn, .nav-btn {
+  min-height: 36px;
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, #DFB977 0%, #C79347 100%) !important;
+  color: #191308 !important;
+  border: 1px solid #B58237 !important;
+  font-weight: 800;
+}
+
+.btn-gold:hover:not(:disabled) {
+  background: linear-gradient(135deg, #E7C485 0%, #D19D52 100%) !important;
+  box-shadow: 0 4px 12px rgba(184, 134, 61, 0.28) !important;
+}
+
+.btn:focus-visible,
+.nav-btn:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #C79347;
   outline-offset: 2px;
 }
-.thermal-settings { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--border-color); border-radius: 12px; }
-.thermal-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-#thermal-status { color: var(--text-secondary); }
-@media print {
-  #printAreaRoot .receipt-58mm-print { width: 48mm !important; max-width: 48mm !important; padding: 1mm !important; overflow-wrap: anywhere; }
-  #printAreaRoot .receipt-80mm-print { width: 72mm !important; max-width: 72mm !important; }
+
+.input:focus, .select:focus, .textarea:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px rgba(27, 94, 75, 0.16) !important;
 }
+
 .auth-theme-section > .btn-gold {
-  background: #f8f2e8;
-  color: #624b2b;
-  border-color: #dac6a6;
-  box-shadow: none;
+  background: var(--bg-soft-secondary) !important;
+  color: #6B4D20 !important;
+  border-color: #DEC8A2 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .auth-theme-section > .btn-gold {
+  background: #2B2316 !important;
+  color: #F0CFA0 !important;
+  border-color: #5C4727 !important;
+}
+
+/* POS CATALOG & STOCK STATUS */
+.prod-card {
+  border-radius: 14px;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+}
+
+.prod-card:hover {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+}
+
+.stock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.stock-ok {
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+}
+
+.stock-low {
+  background: rgba(217, 119, 6, 0.14);
+  color: #D97706;
+}
+
+.stock-empty {
+  background: rgba(220, 38, 38, 0.12);
+  color: #DC2626;
+}
+
+html[data-theme="dark"] .stock-ok { color: #34D399; }
+html[data-theme="dark"] .stock-low { color: #FBBF24; }
+html[data-theme="dark"] .stock-empty { color: #F87171; }
+
+.empty-state-box {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 36px 18px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 14px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}
+
+.empty-state-box strong {
+  display: block;
+  font-size: 14px;
+  color: var(--text-main);
+  margin-bottom: 4px;
+}
+
+/* THERMAL SETTINGS & PRINT */
+.thermal-settings {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-subtle);
+}
+
+.thermal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#thermal-status {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media print {
+  #printAreaRoot .receipt-58mm-print {
+    width: 48mm !important;
+    max-width: 48mm !important;
+    padding: 1mm !important;
+    overflow-wrap: anywhere;
+  }
+  #printAreaRoot .receipt-80mm-print {
+    width: 72mm !important;
+    max-width: 72mm !important;
+  }
 }

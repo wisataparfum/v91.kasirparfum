@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#38A39D" id="metaThemeColor">
+<meta name="theme-color" content="#133a34" id="metaThemeColor">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="v91 kasir">
+<meta name="apple-mobile-web-app-title" content="Wisata Parfum">
 <meta name="mobile-web-app-capable" content="yes">
-<title>v91.kasirparfum — Sistem POS Kasir & Database Parfum Refill</title>
+<title>Wisata Parfum POS — Sistem Kasir &amp; Inventaris Parfum</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1305,18 +1305,16 @@ table.data-table thead th {
 }
 
 
-/* Modern Teal POS Refinements (PosyMart-Inspired Clean Surfaces) */
+/* Signature POS Refinements */
 .card, .kpi-card { border-radius: 14px; }
 .kpi-card { border-left: 4px solid var(--primary); transition: transform 0.15s ease, box-shadow 0.15s ease; }
 .kpi-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
-.btn, .input, .select { border-radius: 10px; }
+.btn, .input, .select, .textarea { border-radius: 10px; }
 .btn-emerald { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
 .btn-emerald:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
 .nav-btn { border-radius: 10px; }
-.nav-btn.active { background: var(--primary); color: #FFFFFF; border-color: var(--primary); box-shadow: 0 3px 10px rgba(56, 163, 157, 0.28); }
+.nav-btn.active { background: var(--primary); color: #FFFFFF; border-color: var(--primary); box-shadow: 0 3px 10px rgba(27, 94, 75, 0.28); }
 .auth-theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-html[data-theme="light"] .auth-gate-screen { background: linear-gradient(135deg, #E8F5F4 0%, #F4F7F8 55%, #DCEFEB 100%); }
-html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle at top right, #183C3E 0%, #0D1718 65%); }
 .pos-product-card { border-radius: 14px; transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
 .pos-product-card:hover { border-color: var(--primary); box-shadow: var(--shadow-md); transform: translateY(-2px); }
 
@@ -1337,46 +1335,50 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
 <div id="authGateScreen" class="auth-gate-screen">
   <div class="auth-gate-card">
     <div class="auth-gate-top">
-      <img class="login-logo" src="/logo.svg" width="64" height="64" alt="">
-      <h1 class="login-heading">Wisata Parfum</h1>
-      <p style="font-size:12px;opacity:0.88;margin-top:2px;">Sistem kasir dan inventaris parfum</p>
+      <img class="login-logo" src="/logo.svg" width="64" height="64" alt="Logo Wisata Parfum">
+      <h1 class="login-heading">Wisata Parfum POS</h1>
+      <p>Sistem Kasir &amp; Inventaris Parfum Refill</p>
     </div>
 
     <div class="auth-gate-body">
 
       <form id="loginGateForm" onsubmit="event.preventDefault(); handleLoginSubmit(event); return false;">
         <div class="field-group" style="margin-bottom:12px;">
-          <label class="field-label" for="gateUsernameInput">Username Pengguna</label>
-          <input type="text" id="gateUsernameInput" class="input" autocomplete="username" required>
+          <label class="field-label" for="gateUsernameInput">Username</label>
+          <input type="text" id="gateUsernameInput" class="input" placeholder="Masukkan username Anda" autocomplete="username" required>
         </div>
-        <div class="field-group" style="margin-bottom:12px;">
-          <label class="field-label" for="gatePasswordInput">Password atau PIN Akses</label>
-          <input type="password" id="gatePasswordInput" class="input" autocomplete="current-password" required>
+        <div class="field-group" style="margin-bottom:8px;">
+          <label class="field-label" for="gatePasswordInput">Password / PIN Kasir</label>
+          <div class="input-pw-wrap">
+            <input type="password" id="gatePasswordInput" class="input" placeholder="Password atau PIN 6–12 digit" autocomplete="current-password" required>
+            <button type="button" class="input-pw-toggle" onclick="togglePasswordVisibility('gatePasswordInput')" title="Tampilkan atau sembunyikan sandi" aria-label="Tampilkan sandi">👁️</button>
+          </div>
         </div>
+        <p class="auth-helper-hint">Pemilik masuk dengan password. Kasir dapat masuk menggunakan password atau PIN 6–12 digit.</p>
 
         <div id="gateErrorMsg" style="display:none;background:rgba(220,38,38,0.1);border:1px solid rgba(220,38,38,0.3);color:#EF4444;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700;margin-bottom:12px;">
           ⚠️ Username atau Password/PIN tidak valid. Silakan coba kembali.
         </div>
 
         <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;font-size:13.5px;">
-          Masuk ke kasir
+          Masuk ke Aplikasi
         </button>
       </form>
 
       <div class="auth-theme-section">
-        <div class="auth-theme-title">Tema tampilan</div>
+        <div class="auth-theme-title">Tema Tampilan</div>
         <div class="auth-theme-grid">
           <button type="button" class="theme-chip-btn" data-theme-btn="light" onclick="applyTheme('light')">
-            <span class="theme-dot" style="background:#38A39D;"></span>
+            <span class="theme-dot" style="background:#1B5E4B;"></span>
             <span>☀️ Mode Terang</span>
           </button>
           <button type="button" class="theme-chip-btn" data-theme-btn="dark" onclick="applyTheme('dark')">
-            <span class="theme-dot" style="background:#132123;border:1.5px solid #45B8B0;"></span>
+            <span class="theme-dot" style="background:#13211D;border:1.5px solid #2D9376;"></span>
             <span>🌙 Mode Gelap</span>
           </button>
         </div>
         <button type="button" class="btn btn-gold" style="width:100%;margin-top:10px;min-height:38px;" onclick="openInstallPwaModal()">
-          Instal aplikasi web
+          📲 Instal Aplikasi ke Perangkat
         </button>
       </div>
     </div>
@@ -1391,10 +1393,10 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
   <!-- HEADER UTAMA -->
   <header class="app-header">
     <div class="brand-wrap">
-      <img class="brand-logo-svg" src="/logo.svg" width="48" height="48" alt="">
+      <img class="brand-logo-svg" src="/logo.svg" width="44" height="44" alt="Logo Wisata Parfum">
       <div class="brand-titles">
         <div class="brand-name">
-          <span id="hdrBrandTitle">v91.kasirparfum</span>
+          <span id="hdrBrandTitle">Wisata Parfum POS</span>
           <span class="brand-badge" id="hdrStockModeBadge">STOK AKTIF</span>
         </div>
         <div class="brand-sub" id="hdrBrandSub">Wisata Parfum • WA: 085692009910 • Email: wisataparfum10@gmail.com</div>
@@ -1404,12 +1406,12 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
     <div class="header-actions">
       <!-- Pemilih Template Tema & Mode Malam -->
       <select id="headerThemeSelect" class="select" style="width:auto;min-height:32px;padding:4px 10px;font-size:11.5px;font-weight:700;" onchange="applyTheme(this.value)" title="Pilih Mode Terang atau Mode Gelap">
-        <option value="light">☀️ Mode Terang</option>
-        <option value="dark">🌙 Mode Gelap (Dark)</option>
+        <option value="light">☀️ Terang</option>
+        <option value="dark">🌙 Gelap</option>
       </select>
 
-      <button type="button" class="btn btn-gold btn-sm" onclick="openInstallPwaModal()" title="Instal Aplikasi v91.kasirparfum ke Perangkat">
-        📲 Install App
+      <button type="button" class="btn btn-gold btn-sm" onclick="openInstallPwaModal()" title="Instal Aplikasi Wisata Parfum POS ke Perangkat">
+        📲 Instal App
       </button>
 
       <div id="activeUserBadge" class="role-pill">
@@ -1417,12 +1419,12 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
         <span id="activeUserText">Pengguna Aktif</span>
       </div>
 
-      <button type="button" class="btn btn-emerald btn-sm owner-only-el" id="btnCloudSyncMaster" onclick="syncMasterDataWithCloud(true)" title="Sinkronisasi Penuh 11 Sheet Google Spreadsheet">
-        ☁️ Sync Sheet
+      <button type="button" class="btn btn-emerald btn-sm owner-only-el" id="btnCloudSyncMaster" onclick="syncMasterDataWithCloud(true)" title="Sinkronkan seluruh tabel database ke Supabase Cloud">
+        ☁️ Sinkron Cloud
       </button>
 
       <button type="button" class="btn btn-sm" onclick="openPdfReportModal('CURRENT')">
-        🖨️ PDF A4
+        🖨️ Laporan PDF
       </button>
 
       <button type="button" class="btn btn-danger btn-sm" onclick="handleLogout()">
@@ -1431,8 +1433,8 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
     </div>
   </header>
 
-  <!-- NAVIGATION MENU UTAMA (6 MENU RAPI & USER-FRIENDLY UNTUK DESKTOP) -->
-  <nav class="nav-bar" aria-label="Menu Utama v91.kasirparfum">
+  <!-- NAVIGATION MENU UTAMA -->
+  <nav class="nav-bar" aria-label="Menu Utama Wisata Parfum POS">
     <button type="button" class="nav-btn" data-tab="summary" onclick="switchTab('summary')">
       📊 Dashboard &amp; Laporan
     </button>
@@ -1443,17 +1445,17 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
       💼 Keuangan &amp; Tutup Buku
     </button>
     <button type="button" class="nav-btn" data-tab="products" onclick="switchTab('products')">
-      🧴 Katalog &amp; Produk (<span id="navCountProd">0</span>)
+      🧴 Produk &amp; Harga (<span id="navCountProd">0</span>)
     </button>
     <button type="button" class="nav-btn" data-tab="crm" onclick="switchTab('crm')">
-      👥 Pelanggan &amp; Sales
+      👥 Pelanggan &amp; Tim
     </button>
     <button type="button" class="nav-btn owner-nav-item" data-tab="ownerhub" onclick="switchTab('ownerhub')">
       ⚙️ Panel Pemilik <span class="lock-tag">Pemilik</span>
     </button>
   </nav>
 
-  <!-- BOTTOM NAVIGATION BAR KHUSUS MOBILE & TABLET (ERGONOMIS & RAPI) -->
+  <!-- BOTTOM NAVIGATION BAR KHUSUS MOBILE & TABLET -->
   <div class="mobile-bottom-nav">
     <button type="button" class="mob-nav-item" data-mob-tab="summary" onclick="switchTab('summary')">
       <span>📊</span><span>Dashboard</span>
@@ -1484,38 +1486,38 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
   <main class="main-container">
     <div id="uxLiveStatusStrip" class="ux-status-strip">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span class="badge badge-lau" id="uxCloudConnBadge">💻 Mode Preview Lokal</span>
+        <span class="badge badge-lau" id="uxCloudConnBadge">☁️ Menghubungkan Cloud...</span>
         <span style="color:var(--text-secondary);font-weight:600;" id="uxLiveClockText">Waktu Sistem: Asia/Jakarta</span>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--text-muted);font-size:11.5px;">
-        <span>Pintasan Cepat: <span class="ux-kbd">/</span> Cari Parfum</span>
-        <span>• <span class="ux-kbd">Esc</span> Tutup Popup</span>
+        <span>Pintasan: <span class="ux-kbd">/</span> Cari Parfum</span>
+        <span>• <span class="ux-kbd">Esc</span> Tutup Dialog</span>
       </div>
     </div>
 
-    <!-- SUB-MENU PANEL PEMILIK (MUNCUL OTOMATIS SAAT MEMBUKA PANEL PEMILIK) -->
+    <!-- SUB-MENU PANEL PEMILIK -->
     <div id="ownerHubSubmenuBar" class="owner-hub-bar" style="display:none;">
-      <button type="button" class="btn btn-sm" id="hubBtnPrivacy" onclick="switchTab('privacy')">🔒 Data Privacy, Modal &amp; Pemasok</button>
-      <button type="button" class="btn btn-sm" id="hubBtnPaygateway" onclick="switchTab('paygateway')">💳 Pengaturan QRIS &amp; Pembayaran Manual</button>
-      <button type="button" class="btn btn-sm" id="hubBtnWaemail" onclick="switchTab('waemail')">📡 Login Email &amp; Web WA</button>
-      <button type="button" class="btn btn-sm" id="hubBtnExcel" onclick="switchTab('excel')">📥 Ekspor / Impor Excel</button>
-      <button type="button" class="btn btn-sm" id="hubBtnSettings" onclick="switchTab('settings')">⚙️ Setting Toko &amp; App</button>
-      <button type="button" class="btn btn-sm" id="hubBtnAccess" onclick="switchTab('access')">🛡️ Akses Akun &amp; Log</button>
+      <button type="button" class="btn btn-sm" id="hubBtnPrivacy" onclick="switchTab('privacy')">🔒 Formula, HPP &amp; Pemasok</button>
+      <button type="button" class="btn btn-sm" id="hubBtnPaygateway" onclick="switchTab('paygateway')">💳 QRIS &amp; Pembayaran</button>
+      <button type="button" class="btn btn-sm" id="hubBtnWaemail" onclick="switchTab('waemail')">📡 Email &amp; WhatsApp</button>
+      <button type="button" class="btn btn-sm" id="hubBtnExcel" onclick="switchTab('excel')">📥 Ekspor &amp; Impor Excel</button>
+      <button type="button" class="btn btn-sm" id="hubBtnSettings" onclick="switchTab('settings')">⚙️ Pengaturan Toko</button>
+      <button type="button" class="btn btn-sm" id="hubBtnAccess" onclick="switchTab('access')">🛡️ Pengguna &amp; Log</button>
     </div>
 
     <!-- ===================================================================
-         TAB 1: MENU TRANSAKSI PENJUALAN (POS KASIR) & ARSIP DATABASE
+         TAB 1: KASIR PENJUALAN (POS) & ARSIP TRANSAKSI
          =================================================================== -->
     <section id="sec-pos" class="page-section active">
       <div class="subtab-bar">
         <button type="button" class="btn btn-primary btn-sm" id="subPosInputBtn" onclick="switchPosSubtab('input')">
-          🛍️ Input Penjualan Baru & Kasir
+          🛒 Kasir Penjualan
         </button>
         <button type="button" class="btn btn-sm" id="subPosHistoryBtn" onclick="switchPosSubtab('history')">
           🧾 Riwayat Transaksi (<span id="countTrxActive">0</span>)
         </button>
         <button type="button" class="btn btn-sm" id="subPosArchiveBtn" onclick="switchPosSubtab('archive')">
-          🗄️ Data Arsip Database Lama (<span id="countTrxArchive">0</span>)
+          🗄️ Arsip Transaksi (<span id="countTrxArchive">0</span>)
         </button>
       </div>
 
@@ -1570,8 +1572,8 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
           <div id="posCartPanelCard" class="card card-gold" style="position:sticky;top:68px;">
             <div class="card-header">
               <div>
-                <div class="card-title">🧾 Meja Kasir & Keranjang Nota</div>
-                <div class="card-sub mono" id="posDraftInvoiceNo">No. Nota: INV-V91-AUTO</div>
+                <div class="card-title">🧾 Meja Kasir &amp; Keranjang</div>
+                <div class="card-sub mono" id="posDraftInvoiceNo">No. Nota: Otomatis saat simpan</div>
               </div>
               <button type="button" class="btn btn-danger btn-sm" onclick="confirmClearCart()">
                 Kosongkan
@@ -1973,7 +1975,7 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
           <!-- Tabel Riwayat Tutup Buku Harian -->
           <div class="card card-gold" style="margin-bottom:0;">
             <div class="card-header" style="margin-bottom:8px;padding-bottom:6px;">
-              <div class="card-title" style="font-size:14px;">📚 Riwayat Tutup Buku Harian (`Daily_Closings`)</div>
+              <div class="card-title" style="font-size:14px;">📚 Riwayat Tutup Buku Harian</div>
             </div>
             <div class="table-wrap">
               <table class="data-table">
@@ -2005,7 +2007,7 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
         <div class="card card-accent">
           <div class="card-header">
             <div>
-              <div class="card-title">💸 Pendataan Biaya Operasional Toko (`Operational_Expenses`)</div>
+              <div class="card-title">💸 Pendataan Biaya Operasional Toko</div>
               <div class="card-sub">Catat pengeluaran harian berdasarkan kategori &amp; keterangan. Terintegrasi otomatis ke Tutup Buku Harian dan Laba Bersih Dashboard.</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -2108,7 +2110,7 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
         <div class="card card-accent">
           <div class="card-header">
             <div>
-              <div class="card-title">📋 Pendataan &amp; Pembayaran Piutang Pelanggan (`Receivables`)</div>
+              <div class="card-title">📋 Pendataan &amp; Pembayaran Piutang Pelanggan</div>
               <div class="card-sub">Kelola transaksi tempo, pembayaran cicilan/pelunasan piutang, jatuh tempo, dan pengingat tagihan WhatsApp.</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -2277,7 +2279,7 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
         <div class="card card-accent">
           <div class="card-header">
             <div>
-              <div class="card-title">🧴 Database Master Produk Parfum (Harga Modal Tersimpan Aman di Data Privacy)</div>
+              <div class="card-title">🧴 Database Master Produk Parfum (HPP Tersimpan di Menu Formula)</div>
               <div class="card-sub">Menampilkan profil aroma, varian produk, rak, stok (Dengan Stok / Tanpa Stok), dan harga jual eceran. Edit/Delete khusus Pemilik.</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -2365,8 +2367,8 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
         <div class="card card-gold">
           <div class="card-header">
             <div>
-              <div class="card-title">🏷️ Master Varian Ukuran Botol, Grade Racikan & Harga Jual (`Price_Variants`)</div>
-              <div class="card-sub">Daftar harga jual paket botol & eceran per produk. Data Harga Modal (HPP) varian disembunyikan di Menu Data Privacy Pemilik.</div>
+              <div class="card-title">🏷️ Master Varian Ukuran Botol, Grade Racikan &amp; Harga Jual</div>
+              <div class="card-sub">Daftar harga jual paket botol &amp; eceran per produk. Data Harga Modal (HPP) varian tersimpan di Menu Formula Pemilik.</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-sm" onclick="openPdfReportModal('VARIANTS')">
@@ -2439,7 +2441,7 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
         <div class="card-header">
           <div>
             <div class="card-title">👥 Database Master Pelanggan Wisata Parfum (Terintegrasi WA & Email)</div>
-            <div class="card-sub">Kode unik otomatis (`PLG-XXXX`), Nama (Wajib), No. Telepon/WA (Wajib), Email, Alamat & Keterangan. Edit/Delete khusus Pemilik.</div>
+            <div class="card-sub">Kode unik otomatis (<code>PLG-XXXX</code>), Nama (Wajib), No. Telepon/WA (Wajib), Email, Alamat &amp; Keterangan. Edit/Delete khusus Pemilik.</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-sm" onclick="openPdfReportModal('CUSTOMERS')">
@@ -2784,7 +2786,7 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
             <button type="button" class="btn btn-sm" onclick="openPdfReportModal('VARIANTS')">🏷️ Laporan Varian Harga</button>
             <button type="button" class="btn btn-sm" onclick="openPdfReportModal('CUSTOMERS')">👥 Laporan Database Pelanggan</button>
             <button type="button" class="btn btn-sm" onclick="openPdfReportModal('SALES')">🧑‍💼 Laporan Kinerja Sales</button>
-            <button type="button" class="btn btn-sm owner-only-el" onclick="openPdfReportModal('PRIVACY')">🔒 Laporan Data Privacy & Modal (Pemilik)</button>
+            <button type="button" class="btn btn-sm owner-only-el" onclick="openPdfReportModal('PRIVACY')">🔒 Laporan Formula &amp; HPP (Pemilik)</button>
             <button type="button" class="btn btn-sm owner-only-el" onclick="openPdfReportModal('SUPPLIERS')">🏭 Laporan Pemasok Rahasia (Pemilik)</button>
             <button type="button" class="btn btn-sm owner-only-el" onclick="openPdfReportModal('LOGS')">📜 Laporan Log Aktivitas (Pemilik)</button>
           </div>
@@ -2819,19 +2821,19 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
         </button>
       </div>
 
-      <!-- SUB-PANEL 5A: DATA PRIVACY & HARGA MODAL PRODUK -->
+      <!-- SUB-PANEL 5A: FORMULA BIBIT & HARGA MODAL PRODUK -->
       <div id="privSubFormula" class="card card-accent">
         <div class="card-header">
           <div>
-            <div class="card-title">🔒 Database Rahasia Data Privacy & Harga Modal (HPP) Bibit (Khusus Pemilik)</div>
-            <div class="card-sub">Menyimpan kode pabrikan bibit (Luzi, Macbreme, SFA Neroli, Keva, Iberchem, Parfex), rasio racik, Harga Modal/ml, dan Nilai Modal Persediaan</div>
+            <div class="card-title">🔒 Formula Bibit, Racikan &amp; Harga Modal (HPP) — Khusus Pemilik</div>
+            <div class="card-sub">Menyimpan kode pabrikan bibit (Luzi, Macbreme, SFA Neroli, Keva, Iberchem, Parfex), rasio racik, Harga Modal/ml, dan Nilai Modal Persediaan.</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-sm" onclick="openPdfReportModal('PRIVACY')">
               🖨️ Cetak / Simpan PDF A4
             </button>
             <button type="button" class="btn btn-primary btn-sm" onclick="openPrivacyModal(null)">
-              + Tambah Data Privacy & Modal
+              + Tambah Formula &amp; Modal
             </button>
           </div>
         </div>
@@ -2973,38 +2975,38 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
         <div class="card card-accent">
           <div class="card-header">
             <div>
-              <div class="card-title">📤 Ekspor Database Master Lengkap (Format Excel `.xlsx`)</div>
-              <div class="card-sub">Khusus Pemilik: Unduh seluruh sheet database sekaligus atau pilih tabel tertentu sesuai kebutuhan</div>
+              <div class="card-title">📤 Ekspor Database Master Lengkap (Format Excel .xlsx)</div>
+              <div class="card-sub">Khusus Pemilik: Unduh seluruh tabel database sekaligus atau pilih tabel tertentu sesuai kebutuhan.</div>
             </div>
           </div>
 
           <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:12px;">
-            File Excel hasil ekspor memiliki struktur kolom yang 100% sinkron dengan sistem <strong>Impor Database Master</strong> dan referensi <code>v91.wisataparfum databse.xlsx</code>.
+            File Excel hasil ekspor memiliki struktur kolom standar yang 100% sinkron dengan fitur <strong>Impor Database Master</strong> untuk backup maupun pembaruan massal.
           </p>
 
           <div class="field-group" style="margin-bottom:12px;">
             <label class="field-label">Pilih Target Ekspor Database</label>
             <select id="exportTargetSelect" class="select">
-              <option value="ALL_MASTER">📦 DATABASE MASTER LENGKAP (Semua Sheet dalam 1 File .xlsx)</option>
-              <option value="Products">🧴 Sheet: Products</option>
-              <option value="Price_Variants">🏷️ Sheet: Price_Variants (Varian Ukuran & Harga)</option>
-              <option value="data privacy">🔒 Sheet: data privacy & HPP (Khusus Pemilik)</option>
-              <option value="data pelanggan">👥 Sheet: data pelanggan</option>
-              <option value="Pemasok">🏭 Sheet: Pemasok (Master Supplier Rahasia)</option>
-              <option value="Sales">🧑‍💼 Sheet: Sales (Master Sales & Kasir)</option>
-              <option value="Transactions">🧾 Sheet: Transactions (Transaksi Penjualan Aktif)</option>
-              <option value="Payment_Gateway_Logs">💳 Sheet: Payment_Gateway_Logs (Pendataan Pembayaran Manual)</option>
-              <option value="Operational_Expenses">💸 Sheet: Operational_Expenses (Biaya Operasional)</option>
-              <option value="Receivables">📋 Sheet: Receivables (Pendataan Piutang)</option>
-              <option value="Daily_Closings">📒 Sheet: Daily_Closings (Riwayat Tutup Buku Harian)</option>
-              <option value="Archives">🗄️ Sheet: Archives (Data Arsip Lama)</option>
-              <option value="Activity_Logs">📜 Sheet: Activity_Logs (Riwayat Aktivitas)</option>
+              <option value="ALL_MASTER">📦 DATABASE MASTER LENGKAP (Semua Tabel dalam 1 File .xlsx)</option>
+              <option value="Products">🧴 Produk Parfum (Products)</option>
+              <option value="Price_Variants">🏷️ Varian Ukuran &amp; Harga (Price_Variants)</option>
+              <option value="data privacy">🔒 Formula &amp; HPP (data privacy — Khusus Pemilik)</option>
+              <option value="data pelanggan">👥 Data Pelanggan (data pelanggan)</option>
+              <option value="Pemasok">🏭 Pemasok Rahasia (Pemasok)</option>
+              <option value="Sales">🧑‍💼 Staf Sales &amp; Kasir (Sales)</option>
+              <option value="Transactions">🧾 Transaksi Penjualan Aktif (Transactions)</option>
+              <option value="Payment_Gateway_Logs">💳 Log Pembayaran (Payment_Gateway_Logs)</option>
+              <option value="Operational_Expenses">💸 Biaya Operasional (Operational_Expenses)</option>
+              <option value="Receivables">📋 Piutang Pelanggan (Receivables)</option>
+              <option value="Daily_Closings">📒 Tutup Buku Harian (Daily_Closings)</option>
+              <option value="Archives">🗄️ Arsip Transaksi (Archives)</option>
+              <option value="Activity_Logs">📜 Log Aktivitas (Activity_Logs)</option>
             </select>
           </div>
 
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" onclick="exportExcelDatabase()">
-              📥 Ekspor & Download File Excel (.xlsx)
+              📥 Ekspor &amp; Download File Excel (.xlsx)
             </button>
             <button type="button" class="btn btn-gold" onclick="exportExcelTemplate()">
               📄 Unduh Template Kosong (.xlsx)
@@ -3015,22 +3017,22 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
         <div class="card card-gold">
           <div class="card-header">
             <div>
-              <div class="card-title">📥 Impor Database Master Excel (Bebas Error & Tervalidasi)</div>
-              <div class="card-sub">Mendukung 3 Mode Impor: Ganti Semua Data, Tambah Data Baru, atau Edit Berdasarkan Kode Unik</div>
+              <div class="card-title">📥 Impor Database Master Excel (Tervalidasi)</div>
+              <div class="card-sub">Mendukung pembaruan berdasarkan Kode Unik atau penambahan data baru.</div>
             </div>
           </div>
 
           <div class="field-group" style="margin-bottom:10px;">
-            <label class="field-label">1. Pilih Tabel / Sheet Tujuan Impor</label>
+            <label class="field-label">1. Pilih Tabel Tujuan Impor</label>
             <select id="importTargetTable" class="select">
               <option value="AUTO_ALL">🔄 Deteksi Otomatis Semua Sheet dari File Excel Master</option>
-              <option value="Products">🧴 Database Produk (`Products`)</option>
-              <option value="Price_Variants">🏷️ Database Varian Harga (`Price_Variants`)</option>
-              <option value="data privacy">🔒 Database Data Privacy (`data privacy`)</option>
-              <option value="data pelanggan">👥 Database Pelanggan (`data pelanggan`)</option>
-              <option value="Pemasok">🏭 Database Pemasok (`Pemasok`)</option>
-              <option value="Sales">🧑‍💼 Database Sales (`Sales`)</option>
-              <option value="Transactions">🧾 Database Transaksi (`Transactions`)</option>
+              <option value="Products">🧴 Database Produk (Products)</option>
+              <option value="Price_Variants">🏷️ Database Varian Harga (Price_Variants)</option>
+              <option value="data privacy">🔒 Database Formula &amp; HPP (data privacy)</option>
+              <option value="data pelanggan">👥 Database Pelanggan (data pelanggan)</option>
+              <option value="Pemasok">🏭 Database Pemasok (Pemasok)</option>
+              <option value="Sales">🧑‍💼 Database Sales (Sales)</option>
+              <option value="Transactions">🧾 Database Transaksi (Transactions)</option>
             </select>
           </div>
 
@@ -3043,7 +3045,7 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
           </div>
 
           <div class="field-group" style="margin-bottom:12px;">
-            <label class="field-label">3. Pilih File Excel (`.xlsx`, `.xls`, `.csv`)</label>
+            <label class="field-label">3. Pilih File Excel (.xlsx, .xls, .csv)</label>
             <input type="file" id="importExcelFileInput" class="input" accept=".xlsx,.xls,.csv" onchange="previewExcelImportFile(event)">
           </div>
 
@@ -3077,12 +3079,12 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;">
           <!-- Kolom 1: Format Web App, Tema & Stok -->
           <div class="card" style="margin-bottom:0;">
-            <div class="card-title" style="font-size:14px;margin-bottom:10px;">🎨 1. Tema Tampilan, Mode Stok & Identitas Web</div>
+            <div class="card-title" style="font-size:14px;margin-bottom:10px;">🎨 1. Tema Tampilan, Mode Stok &amp; Identitas Toko</div>
             <div class="field-group" style="margin-bottom:8px;">
               <label class="field-label">Template Warna Tampilan Default</label>
               <select id="setDefaultTheme" class="select" onchange="applyTheme(this.value)">
-                <option value="light">☀️ Mode Terang — Teal Modern (Bersih & Nyaman di Mata)</option>
-                <option value="dark">🌙 Mode Gelap — Teal Dark (Nyaman untuk Malam Hari)</option>
+                <option value="light">☀️ Mode Terang — Emerald &amp; Gold</option>
+                <option value="dark">🌙 Mode Gelap — Deep Emerald Dark</option>
               </select>
             </div>
             <div class="field-group" style="margin-bottom:8px;">
@@ -3112,7 +3114,7 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
 
           <!-- Kolom 2: Format Setting WhatsApp -->
           <div class="card" style="margin-bottom:0;">
-            <div class="card-title" style="font-size:14px;margin-bottom:10px;">💬 2. Format Setting WhatsApp (`085692009910`)</div>
+            <div class="card-title" style="font-size:14px;margin-bottom:10px;">💬 2. Format Pesan WhatsApp (085692009910)</div>
             <div class="field-group" style="margin-bottom:8px;">
               <label class="field-label">Nomor WhatsApp Toko Terintegrasi</label>
               <input type="text" id="setWaPhone" class="input mono">
@@ -3133,7 +3135,7 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
 
           <!-- Kolom 3: Format Setting Email & Install App -->
           <div class="card" style="margin-bottom:0;">
-            <div class="card-title" style="font-size:14px;margin-bottom:10px;">✉️ 3. Format Email (`wisataparfum10@gmail.com`) & Install App</div>
+            <div class="card-title" style="font-size:14px;margin-bottom:10px;">✉️ 3. Format Email (wisataparfum10@gmail.com) &amp; Instal App</div>
             <div class="field-group" style="margin-bottom:8px;">
               <label class="field-label">Email Pengirim Resmi Toko</label>
               <input type="email" id="setEmailSender" class="input mono">
@@ -3149,7 +3151,7 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
             <div style="background:var(--bg-soft-accent);border:1px solid var(--border-strong);border-radius:10px;padding:10px;">
               <div style="font-weight:800;font-size:12.5px;margin-bottom:4px;">📲 Instalasi Aplikasi ke Perangkat (HP / Tablet / PC)</div>
               <p style="font-size:11.5px;color:var(--text-secondary);margin-bottom:8px;">
-                Pasang aplikasi <strong>v91.kasirparfum</strong> di layar utama Android, iPhone, iPad, atau komputer kasir agar berjalan layar penuh seperti aplikasi native.
+                Pasang aplikasi <strong>Wisata Parfum POS</strong> di layar utama Android, iPhone, iPad, atau komputer kasir agar berjalan layar penuh seperti aplikasi native.
               </p>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 <button type="button" class="btn btn-gold btn-sm" onclick="openInstallPwaModal()">📲 Buka Panel Install App</button>
@@ -3295,7 +3297,7 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
         <div class="card card-gold" style="margin-bottom:0;">
           <div class="card-header">
             <div>
-              <div class="card-title" style="font-size:14px;">🧾 Database Pencatatan &amp; Mutasi Payment Gateway (`Payment_Gateway_Logs`)</div>
+              <div class="card-title" style="font-size:14px;">🧾 Riwayat &amp; Verifikasi Pembayaran</div>
               <div class="card-sub">Tercatat otomatis setiap kali transaksi kasir disimpan dan terintegrasi langsung dengan laporan PDF &amp; Excel</div>
             </div>
           </div>
@@ -3431,10 +3433,10 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
           <div class="card" style="margin-bottom:0;border-top:3px solid #2563EB;">
             <div class="card-header">
               <div>
-                <div class="card-title" style="font-size:14px;">✉️ 1. Login &amp; Otorisasi Akun Email Pengirim Otomatis</div>
-                <div class="card-sub">Menggunakan engine ringan Google Apps Script <code>MailApp</code> / SMTP Bridge</div>
+                <div class="card-title" style="font-size:14px;">✉️ 1. Konfigurasi Email Pengirim Otomatis (SMTP)</div>
+                <div class="card-sub">Menggunakan server SMTP Nodemailer yang aman di backend</div>
               </div>
-              <span class="badge badge-cls mono" id="loginEmailQuotaBadge">Kuota: 100/hari</span>
+              <span class="badge badge-cls mono" id="loginEmailQuotaBadge">Kuota: 500/hari</span>
             </div>
 
             <div class="field-group" style="margin-bottom:9px;">
@@ -3444,14 +3446,14 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
 
             <div class="field-group" style="margin-bottom:9px;">
               <label class="field-label" for="loginEmailNameInput">Nama Tampilan Pengirim Email</label>
-              <input type="text" id="loginEmailNameInput" class="input" value="WISATA PARFUM (v91.kasirparfum)">
+              <input type="text" id="loginEmailNameInput" class="input" value="Wisata Parfum">
             </div>
 
             <div class="field-group" style="margin-bottom:9px;">
-              <label class="field-label" for="loginEmailModeSelect">Metode Otorisasi Login Email</label>
+              <label class="field-label" for="loginEmailModeSelect">Metode Otorisasi SMTP Email</label>
               <select id="loginEmailModeSelect" class="select" onchange="onEmailAuthModeChange()">
-                <option value="GAS_NATIVE">🔐 Sesi OAuth Google Apps Script (Otomatis &amp; Paling Ringan)</option>
-                <option value="APP_PASSWORD">🔑 Login Sandi Aplikasi Google (16-Digit Google App Password)</option>
+                <option value="APP_PASSWORD">🔑 Sandi Aplikasi Google (16-Digit App Password)</option>
+                <option value="GAS_NATIVE">⚙️ Kredensial SMTP Server (Vercel Env)</option>
               </select>
             </div>
 
@@ -3651,7 +3653,7 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
         <div class="card card-gold">
           <div class="card-header">
             <div>
-              <div class="card-title">📜 Log Aktivitas & Audit Keamanan (`Activity_Logs`)</div>
+              <div class="card-title">📜 Log Aktivitas &amp; Audit Keamanan</div>
               <div class="card-sub">Mencatat setiap aktivitas login, transaksi, setting stok massal, pengarsipan, dan impor</div>
             </div>
             <button type="button" class="btn btn-sm" onclick="openPdfReportModal('LOGS')">
@@ -3741,7 +3743,7 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
 <div id="installPwaModal" class="modal-backdrop">
   <div class="modal-box" style="max-width:560px;">
     <div class="modal-header">
-      <div class="modal-title">📲 Instal Aplikasi `v91.kasirparfum` ke Perangkat Anda</div>
+      <div class="modal-title">📲 Instal Aplikasi Wisata Parfum POS</div>
       <button type="button" class="btn btn-sm" onclick="closeModal('installPwaModal')">✕</button>
     </div>
     <div class="modal-body">
@@ -3962,7 +3964,7 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
                 📧 Kirim via Aplikasi Email
               </button>
               <button type="button" class="btn btn-primary btn-sm" onclick="sendDigitalReceiptEmail('GMAIL')">
-                🌐 Buka Gmail Web (`wisataparfum10@gmail.com`)
+                🌐 Buka Gmail Web (wisataparfum10@gmail.com)
               </button>
               <button type="button" class="btn btn-sm" onclick="copyTextFromEl('shareEmailBodyBox')">
                 📋 Salin Isi Email
@@ -3989,8 +3991,8 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
         <div style="font-weight:800;margin-bottom:4px;">📢 Informasi Arahan & Panduan Pengarsipan Aman:</div>
         <ol style="padding-left:18px;font-size:12px;display:flex;flex-direction:column;gap:4px;">
           <li>Seluruh transaksi pada periode aktif saat ini akan dipindahkan ke dalam <strong>Database Arsip Permanen</strong> dengan kode batch khusus.</li>
-          <li>Sistem secara otomatis akan mengunduh <strong>File Backup Database Excel (`.xlsx`)</strong> ke perangkat Anda sebagai cadangan fisik.</li>
-          <li>Buku transaksi aktif akan direset bersih untuk memulai periode pembukuan baru, sementara <strong>data arsip lama tetap dapat dilihat, dicari, dan dicetak PDF kapan saja</strong> pada tab <em>"Data Arsip Database Lama"</em>.</li>
+          <li>Sistem secara otomatis akan mengunduh <strong>File Backup Database Excel (.xlsx)</strong> ke perangkat Anda sebagai cadangan fisik.</li>
+          <li>Buku transaksi aktif akan direset bersih untuk memulai periode pembukuan baru, sementara <strong>data arsip lama tetap dapat dilihat, dicari, dan dicetak PDF kapan saja</strong> pada tab <em>"Arsip Transaksi"</em>.</li>
         </ol>
       </div>
       <div class="field-group" style="margin-bottom:10px;">
@@ -4044,7 +4046,7 @@ html[data-theme="dark"] .auth-gate-screen { background: radial-gradient(circle a
             <option value="VARIANTS">🏷️ Database Varian Harga Jual</option>
             <option value="CUSTOMERS">👥 Database Pelanggan</option>
             <option value="SALES">🧑‍💼 Database Sales & Komisi</option>
-            <option value="PRIVACY" class="owner-only-el">🔒 Database Data Privacy & Modal (Pemilik)</option>
+            <option value="PRIVACY" class="owner-only-el">🔒 Database Formula &amp; HPP (Pemilik)</option>
             <option value="SUPPLIERS" class="owner-only-el">🏭 Database Pemasok Rahasia (Pemilik)</option>
             <option value="LOGS" class="owner-only-el">📜 Database Log Aktivitas (Pemilik)</option>
           </select>

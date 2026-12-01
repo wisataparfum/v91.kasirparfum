@@ -1,7 +1,7 @@
 {
   "name": "v91-kasirparfum-backend",
   "version": "2.0.0",
-  "description": "Backend Node.js (Express + Supabase) untuk v91.kasirparfum POS Kasir & Database Parfum Refill",
+  "description": "Sistem POS Kasir & Inventaris Parfum Refill Wisata Parfum (Express + Supabase)",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
