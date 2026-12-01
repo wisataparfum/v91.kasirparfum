@@ -1390,7 +1390,10 @@ function renderProductsTable() {
     const stokText = isNoStock ? ("<span class=\"badge badge-lau\">♾️ Tanpa Stok</span>") : ("<span class=\"mono\" style=\"font-weight:700;\">" + (p.stokMl.toLocaleString('id-ID')) + " ml</span>");
     const actionCell = owner ? ("\n      <td>\n        <div style=\"display:flex;gap:4px;\">\n          <button type=\"button\" class=\"btn btn-sm\" onclick=\"openProductModal('" + (p.kode) + "')\">✏️</button>\n          <button type=\"button\" class=\"btn btn-danger btn-sm\" onclick=\"deleteProductRecord('" + (p.kode) + "')\">🗑️</button>\n        </div>\n      </td>\n    ") : '';
 
-    return ("\n      <tr>\n        <td class=\"mono\">" + (i + 1) + "</td>\n        <td><img src=\"" + (imgSrc) + "\" alt=\"" + (p.nama) + "\" style=\"width:36px;height:36px;border-radius:6px;object-fit:cover;border:1px solid var(--border-strong);\" onerror=\"this.onerror=null;this.src='" + (fallbackSvg) + "';\"></td>\n        <td class=\"mono\" style=\"font-weight:700;\">" + (p.kode) + "</td>\n        <td><strong>" + (p.nama) + "</strong><br><span style=\"font-size:10.5px;color:var(--text-muted);\">" + ((p.keterangan || '').slice(0, 58)) + "...</span></td>\n        <td><span class=\"badge " + (badgeClass) + "\">" + (p.kategori) + "</span><br><span style=\"font-size:10.5px;color:var(--text-muted);\">" + (vars.length) + " Varian Ukuran</span></td>\n        <td>" + (p.gender) + "</td>\n        <td style=\"max-width:270px;\">\n          <div style=\"font-weight:700;font-size:11.5px;color:var(--primary);\">" + (p.notesDominan) + "</div>\n          <div style=\"font-size:10.5px;color:var(--text-secondary);\"><strong>Top:</strong> " + (p.topNotes) + " | <strong>Mid:</strong> " + (p.middleNotes) + " | <strong>Base:</strong> " + (p.baseNotes) + "</div>\n        </td>\n        <td class=\"mono\">" + (p.lokasiRak) + "</td>\n        <td>" + (stokText) + "</td>\n        <td class=\"mono\" style=\"font-weight:700;\">" + (formatRp(p.hargaDasar)) + "</td>\n        <td>" + (refLink) + "</td>\n        " + (actionCell) + "\n      </tr>\n    ");
+    const ketSnippet = p.keterangan ? (p.keterangan.length > 58 ? p.keterangan.slice(0, 58) + '...' : p.keterangan) : '';
+    const ketHtml = ketSnippet ? '<br><span style="font-size:10.5px;color:var(--text-muted);">' + ketSnippet + '</span>' : '';
+
+    return ("\n      <tr>\n        <td class=\"mono\">" + (i + 1) + "</td>\n        <td><img src=\"" + (imgSrc) + "\" alt=\"" + (p.nama) + "\" style=\"width:36px;height:36px;border-radius:6px;object-fit:cover;border:1px solid var(--border-strong);\" onerror=\"this.onerror=null;this.src='" + (fallbackSvg) + "';\"></td>\n        <td class=\"mono\" style=\"font-weight:700;\">" + (p.kode) + "</td>\n        <td><strong>" + (p.nama) + "</strong>" + ketHtml + "</td>\n        <td><span class=\"badge " + (badgeClass) + "\">" + (p.kategori) + "</span><br><span style=\"font-size:10.5px;color:var(--text-muted);\">" + (vars.length) + " Varian Ukuran</span></td>\n        <td>" + (p.gender) + "</td>\n        <td style=\"max-width:270px;\">\n          <div style=\"font-weight:700;font-size:11.5px;color:var(--primary);\">" + (p.notesDominan) + "</div>\n          <div style=\"font-size:10.5px;color:var(--text-secondary);\"><strong>Top:</strong> " + (p.topNotes) + " | <strong>Mid:</strong> " + (p.middleNotes) + " | <strong>Base:</strong> " + (p.baseNotes) + "</div>\n        </td>\n        <td class=\"mono\">" + (p.lokasiRak) + "</td>\n        <td>" + (stokText) + "</td>\n        <td class=\"mono\" style=\"font-weight:700;\">" + (formatRp(p.hargaDasar)) + "</td>\n        <td>" + (refLink) + "</td>\n        " + (actionCell) + "\n      </tr>\n    ");
   }).join(''));
 
   document.getElementById('productsTfoot').innerHTML = (sanitizeKasirMarkup("\n    <tr>\n      <td colspan=\"8\">GRAND TOTAL (" + (filtered.length) + " Produk Terfilter dari " + (appState.products.length) + " Master Produk)</td>\n      <td class=\"mono\">" + (isNoStock ? 'Mode Tanpa Stok' : totalStokMl.toLocaleString('id-ID') + ' ml') + "</td>\n      <td colspan=\"" + (owner ? 3 : 2) + "\"></td>\n    </tr>\n  "));
@@ -1557,8 +1560,8 @@ function renderCustomersTable() {
       : '<span style="font-size:11px;color:var(--text-muted);">Belum Trx</span>';
     const actionCell = owner ? (
       '<td><div style="display:flex;gap:4px;">' +
-        '<button type="button" class="btn btn-sm" onclick="openCustomerModal("' + c.kode + '", false)">✏️</button>' +
-        '<button type="button" class="btn btn-danger btn-sm" onclick="deleteCustomerRecord("' + c.kode + '")">🗑️</button>' +
+        '<button type="button" class="btn btn-sm" onclick="openCustomerModal(\'' + c.kode + '\', false)">✏️</button>' +
+        '<button type="button" class="btn btn-danger btn-sm" onclick="deleteCustomerRecord(\'' + c.kode + '\')">🗑️</button>' +
       '</div></td>'
     ) : '';
     return '<tr>' +
@@ -4290,7 +4293,7 @@ function renderPaymentGatewayModule() {
         '<td class="mono" style="color:var(--accent);">' + formatRp(mdr) + '</td>' +
         '<td class="mono" style="font-weight:800;color:#10B981;">' + formatRp(net) + '</td>' +
         '<td><span class="badge badge-lau">' + r.status + '</span></td>' +
-        '<td><button type="button" class="btn btn-sm" onclick="openPostSaveReceiptModal(\"' + r.noNota + '\")">🧾 Lihat Nota</button></td>' +
+        '<td><button type="button" class="btn btn-sm" onclick="openPostSaveReceiptModal(\'' + r.noNota + '\')">🧾 Lihat Nota</button></td>' +
       '</tr>';
     }).join(''));
   }

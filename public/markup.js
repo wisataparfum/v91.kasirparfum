@@ -30,10 +30,45 @@ DOMPurify.addHook('uponSanitizeAttribute', (_node, attr) => {
 });
 
 function sanitizeKasirMarkup(markup) {
-  return DOMPurify.sanitize(String(markup), {
+  const raw = String(markup ?? '');
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+
+  const cfg = {
     FORBID_TAGS: ['form', 'style', 'iframe', 'math', 'object', 'embed', 'foreignObject'],
     FORBID_ATTR: ['srcset', 'formaction', 'autofocus', 'srcdoc'],
     ADD_TAGS: ['option'],
     SANITIZE_DOM: true
-  });
+  };
+
+  if (/^<(?:tr|tbody|thead|tfoot)\b/i.test(trimmed)) {
+    const useThead = /^<tr\b/i.test(trimmed) && /<th\b/i.test(trimmed);
+    const wrapTag = useThead ? 'thead' : 'tbody';
+    const doc = DOMPurify.sanitize(
+      '<table><' + wrapTag + '>' + raw + '</' + wrapTag + '></table>',
+      Object.assign({}, cfg, { RETURN_DOM: true })
+    );
+    const el = doc && doc.querySelector && doc.querySelector(wrapTag);
+    return el ? el.innerHTML : '';
+  }
+
+  if (/^<(?:td|th)\b/i.test(trimmed)) {
+    const doc = DOMPurify.sanitize(
+      '<table><tbody><tr>' + raw + '</tr></tbody></table>',
+      Object.assign({}, cfg, { RETURN_DOM: true })
+    );
+    const tr = doc && doc.querySelector && doc.querySelector('tr');
+    return tr ? tr.innerHTML : '';
+  }
+
+  if (/^<option\b/i.test(trimmed)) {
+    const doc = DOMPurify.sanitize(
+      '<select>' + raw + '</select>',
+      Object.assign({}, cfg, { RETURN_DOM: true })
+    );
+    const sel = doc && doc.querySelector && doc.querySelector('select');
+    return sel ? sel.innerHTML : '';
+  }
+
+  return DOMPurify.sanitize(raw, cfg);
 }
