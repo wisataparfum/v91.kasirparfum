@@ -1488,6 +1488,11 @@ table.data-table thead th {
             ☁️ Sinkron Cloud
           </button>
 
+          <button type="button" class="btn btn-sm" id="btnTopbarPrinter" onclick="openPrinterSetupModal()" title="Koneksi &amp; Pengaturan Printer Thermal 58mm">
+            <span class="printer-dot" id="topbarPrinterDot"></span>
+            <span id="topbarPrinterLabel">Printer</span>
+          </button>
+
           <button type="button" class="btn btn-sm" onclick="openPdfReportModal('CURRENT')">
             🖨️ Laporan PDF
           </button>
@@ -1712,7 +1717,7 @@ table.data-table thead th {
               <button type="button" class="btn btn-primary" style="grid-column:span 2;padding:10px;font-size:13.5px;" onclick="openPreSaveCheckoutPanel()">
                 💾 Simpan Transaksi Baru (Lanjut ke Cetak & Share)
               </button>
-              <button type="button" id="btnPosPrintAfterSave" class="btn btn-gold" disabled onclick="openPostSaveReceiptModal(lastSavedTransactionId)" title="Tersedia setelah Simpan Transaksi">
+              <button type="button" id="btnPosPrintAfterSave" class="btn btn-gold" disabled onclick="directPrintLast58mm()" title="Cetak langsung struk 58mm setelah transaksi tersimpan">
                 🖨️ Cetak Struk 58mm
               </button>
               <button type="button" id="btnPosShareAfterSave" class="btn btn-emerald" disabled onclick="openPostSaveReceiptModal(lastSavedTransactionId)" title="Tersedia setelah Simpan Transaksi">
@@ -3980,27 +3985,13 @@ table.data-table thead th {
             🧾 Pratinjau struk
           </div>
           <div id="receipt58mmPreviewContainer" class="receipt-58mm-wrap"></div>
-          <div style="display:flex;gap:8px;justify-content:center;margin-top:10px;">
-            <div class="thermal-settings">
-  <label for="thermal-paper">Lebar kertas</label>
-  <select class="select" id="thermal-paper"><option value="58">58 mm</option><option value="80">80 mm</option></select>
-  <label for="thermal-transport">Koneksi printer</label>
-  <select class="select" id="thermal-transport" onchange="Thermal.reset()">
-    <option value="driver">Driver / dialog cetak sistem</option>
-    <option value="serial">ESC/POS serial (COM)</option>
-    <option value="usb">ESC/POS USB</option>
-  </select>
-  <label for="thermal-baud">Kecepatan serial</label>
-  <select class="select" id="thermal-baud">
-    <option>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option>
-  </select>
-  <div class="thermal-actions">
-    <button type="button" class="btn" onclick="Thermal.connect()">Sambungkan printer</button>
-    <button type="button" class="btn" onclick="testThermalPrinter()">Uji cetak</button>
-    <button type="button" class="btn btn-primary" onclick="printThermal58mmNow()">Cetak struk</button>
-  </div>
-  <p id="thermal-status" role="status"></p>
-</div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;">
+            <button type="button" class="btn btn-primary" onclick="printThermal58mmNow()">
+              🖨️ Cetak Struk 58mm
+            </button>
+            <button type="button" class="btn btn-gold" onclick="openPrinterSetupModal()">
+              ⚙️ Pengaturan Printer
+            </button>
           </div>
         </div>
 
@@ -4058,6 +4049,105 @@ table.data-table thead th {
           </div>
         </div>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================================
+     MODAL KONEKSI PRINTER THERMAL 58MM (BLUETOOTH / USB-COM / RAWBT / OS)
+     ========================================================================= -->
+<div id="printerSetupModal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:600px;">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="width:34px;height:34px;border-radius:9px;background:#FACC15;color:#111111;display:inline-flex;align-items:center;justify-content:center;font-size:17px;">🖨️</span>
+        <div>
+          <div class="modal-title">Koneksi Printer Thermal (58mm)</div>
+          <div style="font-size:11.5px;color:var(--text-muted);">EPPOS, Xprinter, Panda, Blueprint, RPP02N, Zjiang — Bluetooth &amp; USB/COM</div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-sm" onclick="closeModal('printerSetupModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="printerCapabilityBanner" class="printer-https-banner">
+        Mode HTTPS Langsung Terdeteksi: Siap menghubungkan printer Bluetooth 58mm atau USB/COM tanpa popup berulang.
+      </div>
+
+      <div class="printer-status-box">
+        <div class="printer-status-label">Status Perangkat Saat Ini</div>
+        <div class="printer-status-row">
+          <span class="printer-status-dot" id="printerModalStatusDot"></span>
+          <span id="printerModalStatusText">Siap Cetak (Mode Otomatis 58mm)</span>
+        </div>
+        <div class="printer-connect-actions">
+          <button type="button" class="btn btn-emerald btn-sm" id="btnConnectBluetooth" onclick="connectBluetoothPrinter()">
+            ✳️ Hubungkan Bluetooth
+          </button>
+          <button type="button" class="btn btn-sm" id="btnConnectUsb" onclick="connectUsbPrinter()">
+            Hubungkan USB / COM
+          </button>
+          <button type="button" class="btn btn-danger btn-sm" id="btnPrinterDisconnect" style="display:none;" onclick="disconnectThermalPrinter()">
+            Putuskan
+          </button>
+        </div>
+      </div>
+
+      <div style="font-size:12px;font-weight:800;color:var(--text-main);margin-bottom:8px;">
+        Pilih Mode Cetak Default Perangkat Ini:
+      </div>
+      <div class="printer-mode-grid">
+        <button type="button" class="printer-mode-card active" data-printer-mode="auto" onclick="selectPrinterMode('auto')">
+          <div class="printer-mode-title">Otomatis (Direkomendasikan)</div>
+          <div class="printer-mode-desc">Pakai Bluetooth/USB jika terhubung; jika belum, langsung cetak lewat RawBT (Android) atau Preview (Desktop).</div>
+        </button>
+        <button type="button" class="printer-mode-card" data-printer-mode="bluetooth" onclick="selectPrinterMode('bluetooth')">
+          <div class="printer-mode-title">Bluetooth Direct (ESC/POS)</div>
+          <div class="printer-mode-desc">Kirim langsung ke printer thermal Bluetooth 58mm (EPPOS, RPP02N, Panda, Xprinter) tanpa dialog print.</div>
+        </button>
+        <button type="button" class="printer-mode-card" data-printer-mode="usb" onclick="selectPrinterMode('usb')">
+          <div class="printer-mode-title">USB / COM Direct (Desktop)</div>
+          <div class="printer-mode-desc">Kirim langsung ESC/POS ke port USB/COM di Laptop/PC (Chrome/Edge) tanpa popup dialog print.</div>
+        </button>
+        <button type="button" class="printer-mode-card" data-printer-mode="os" onclick="selectPrinterMode('os')">
+          <div class="printer-mode-title">Cetak Cepat OS / RawBT</div>
+          <div class="printer-mode-desc">Gunakan dialog print sistem (Desktop) atau RawBT Print Service (Android) kapan saja.</div>
+        </button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+        <div class="field-group">
+          <label class="field-label" for="printerBaudSelect">Baud Rate (USB / COM)</label>
+          <select id="printerBaudSelect" class="select" onchange="updatePrinterPref()">
+            <option value="9600">9600 (Default EPPOS)</option>
+            <option value="19200">19200</option>
+            <option value="38400">38400</option>
+            <option value="57600">57600</option>
+            <option value="115200">115200</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="printerFeedSelect">Spasi Kertas Akhir</label>
+          <select id="printerFeedSelect" class="select" onchange="updatePrinterPref()">
+            <option value="2">2 Baris (Hemat)</option>
+            <option value="3" selected>3 Baris (Standar)</option>
+            <option value="4">4 Baris</option>
+            <option value="5">5 Baris (Sobek Mudah)</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="printer-autoprint-row">
+        <input type="checkbox" id="chkAutoPrintAfterSave" onchange="updatePrinterPref()">
+        <span>Cetak otomatis struk 58mm setelah transaksi kasir tersimpan</span>
+      </label>
+    </div>
+    <div class="modal-footer" style="justify-content:space-between;">
+      <button type="button" class="btn btn-gold" onclick="testThermalPrinter()">
+        🖨️ Tes Cetak Struk
+      </button>
+      <button type="button" class="btn btn-primary" onclick="closeModal('printerSetupModal')">
+        Selesai
+      </button>
     </div>
   </div>
 </div>

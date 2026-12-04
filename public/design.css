@@ -929,26 +929,148 @@ html[data-theme="dark"] .stock-empty { color: #F87171; }
   }
 }
 
-/* THERMAL SETTINGS & PRINT */
-.thermal-settings {
-  display: grid;
-  gap: 10px;
-  padding: 12px;
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  background: var(--bg-subtle);
+/* THERMAL PRINTER 58MM MODAL & PRINT */
+.printer-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #FACC15;
+  display: inline-block;
+  flex-shrink: 0;
 }
 
-.thermal-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-#thermal-status {
-  color: var(--text-secondary);
+.printer-https-banner {
+  background: #ECFDF5;
+  border: 1px solid #A7F3D0;
+  color: #065F46;
+  border-radius: 10px;
+  padding: 9px 12px;
   font-size: 12px;
   font-weight: 600;
+  margin-bottom: 12px;
+  line-height: 1.45;
+}
+
+html[data-theme="dark"] .printer-https-banner {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #A7F3D0;
+}
+
+.printer-status-box {
+  background: #FEFCE8;
+  border: 1.5px solid #FDE047;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+
+html[data-theme="dark"] .printer-status-box {
+  background: rgba(250, 204, 21, 0.08);
+  border-color: rgba(250, 204, 21, 0.35);
+}
+
+.printer-status-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.printer-status-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 10px;
+}
+
+.printer-status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #F59E0B;
+  flex-shrink: 0;
+}
+
+.printer-connect-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.printer-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 560px) {
+  .printer-mode-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.printer-mode-card {
+  text-align: left;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 11px;
+  padding: 10px 12px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.printer-mode-card:hover {
+  border-color: #EAB308;
+}
+
+.printer-mode-card.active {
+  border-color: #EAB308;
+  background: #FEFCE8;
+  box-shadow: 0 2px 10px rgba(234, 179, 8, 0.16);
+}
+
+html[data-theme="dark"] .printer-mode-card.active {
+  background: rgba(250, 204, 21, 0.12);
+  border-color: #FACC15;
+}
+
+.printer-mode-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 3px;
+}
+
+.printer-mode-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.38;
+}
+
+.printer-autoprint-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-top: 4px;
+  cursor: pointer;
+}
+
+.printer-autoprint-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #EAB308;
+  cursor: pointer;
 }
 
 @media print {

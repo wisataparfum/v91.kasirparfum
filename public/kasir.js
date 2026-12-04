@@ -1269,6 +1269,9 @@ async function executeSaveTransaction() {
 
   if (newTrx.pgStatus === 'SETTLED') runAutoDispatchForTransaction(newTrx);
   openPostSaveReceiptModal(newTrx.noNota);
+  if (typeof Thermal !== 'undefined' && Thermal.getPrefs().autoPrint) {
+    setTimeout(function() { printThermal58mmNow(newTrx.noNota); }, 250);
+  }
 }
 
 // ============================================================================
@@ -1336,24 +1339,127 @@ function printThroughDriver(paper, content) {
   window.print();
 }
 
-function testThermalPrinter() {
-  Thermal.print('WISATA PARFUM\nUJI CETAK ESC/POS\n01234567890123456789012345678901',
-    paper => printThroughDriver(paper, '<strong>WISATA PARFUM</strong><br>UJI CETAK ' + paper + ' mm'));
+function openPrinterSetupModal() {
+  const banner = document.getElementById('printerCapabilityBanner');
+  if (banner) {
+    const hasBt = Boolean(navigator.bluetooth);
+    const hasSer = Boolean(navigator.serial || navigator.usb);
+    if (window.isSecureContext && (hasBt || hasSer)) {
+      banner.textContent = 'Mode HTTPS Langsung Terdeteksi: Siap menghubungkan printer Bluetooth 58mm atau USB/COM tanpa popup berulang.';
+    } else if (window.isSecureContext) {
+      banner.textContent = 'Mode HTTPS Aktif: Gunakan mode Otomatis / RawBT (Android) atau Dialog Print Sistem (Desktop) untuk mencetak 58mm.';
+    } else {
+      banner.textContent = 'Gunakan koneksi HTTPS (Chrome/Edge) untuk pairing langsung Bluetooth/USB, atau gunakan Cetak Cepat OS / RawBT.';
+    }
+  }
+  if (typeof Thermal !== 'undefined') Thermal.syncUI();
+  const modal = document.getElementById('printerSetupModal');
+  if (modal) modal.classList.add('open');
 }
 
-function printThermal58mmNow() {
-  const trx = [...appState.transactions, ...appState.archives].find(t => t.noNota === lastSavedTransactionId);
-  if (!trx) return;
-  const line = (label, value) => label + ' ' + (value ?? '');
-  const text = [
-    appState.settings.storeName, appState.settings.storeAddress, line('WA', appState.settings.waPhone), '',
-    line('Nota', trx.noNota), trx.waktu, line('Kasir', trx.namaSales), line('Pelanggan', trx.namaPelanggan), '',
-    ...(trx.items || []).flatMap(item => [item.namaProduk, line(item.namaVarian + ' x' + item.qty, formatRp(item.subtotal))]),
-    '', line('Subtotal', formatRp(trx.subtotal)), line('Diskon', formatRp(trx.diskon)),
-    line('TOTAL', formatRp(trx.totalBayar)), line('Metode', trx.metodeBayar), line('Bayar', formatRp(trx.uangDiterima)),
-    line('Kembali', formatRp(trx.kembalian)), line('Status', trx.pgStatus), '', appState.settings.receiptFooter
+async function connectBluetoothPrinter() {
+  try {
+    const ok = await Thermal.connectBluetooth();
+    if (ok) {
+      const info = Thermal.getConnectionInfo();
+      showToast('✅ Printer Bluetooth terhubung: ' + (info ? info.name : '58mm'));
+    }
+  } catch (err) {
+    if (err && err.name === 'NotFoundError') {
+      showToast('Pemilihan perangkat Bluetooth dibatalkan.');
+    } else {
+      showToast('⚠️ ' + ((err && err.message) || 'Gagal menghubungkan printer Bluetooth.'));
+    }
+  }
+}
+
+async function connectUsbPrinter() {
+  try {
+    const ok = await Thermal.connectUsbOrSerial();
+    if (ok) {
+      const info = Thermal.getConnectionInfo();
+      showToast('✅ Printer USB/COM terhubung: ' + (info ? info.name : '58mm'));
+    }
+  } catch (err) {
+    if (err && err.name === 'NotFoundError') {
+      showToast('Pemilihan port USB/COM dibatalkan.');
+    } else {
+      showToast('⚠️ ' + ((err && err.message) || 'Gagal menghubungkan printer USB/COM.'));
+    }
+  }
+}
+
+function disconnectThermalPrinter() {
+  Thermal.disconnect();
+  showToast('Koneksi printer thermal diputuskan.');
+}
+
+function selectPrinterMode(mode) {
+  Thermal.savePrefs({ mode: mode });
+}
+
+function updatePrinterPref() {
+  const baudSel = document.getElementById('printerBaudSelect');
+  const feedSel = document.getElementById('printerFeedSelect');
+  const autoChk = document.getElementById('chkAutoPrintAfterSave');
+  Thermal.savePrefs({
+    baudRate: baudSel ? Number(baudSel.value) || 9600 : 9600,
+    feedLines: feedSel ? Number(feedSel.value) || 3 : 3,
+    autoPrint: autoChk ? Boolean(autoChk.checked) : false
+  });
+}
+
+async function testThermalPrinter() {
+  const s = appState.settings || {};
+  const sampleText = [
+    String(s.storeName || 'WISATA PARFUM').toUpperCase(),
+    'UJI CETAK PRINTER 58MM',
+    '--------------------------------',
+    'Status  : Koneksi OK',
+    'Lebar   : 58mm (32 Kolom)',
+    'Waktu   : ' + formatDateTimeNow(),
+    '--------------------------------',
+    'Terima kasih!'
   ].join('\n');
-  Thermal.print(text, paper => printThroughDriver(paper, buildReceipt58mmHtml(trx)));
+  try {
+    const res = await Thermal.print(sampleText, function(paper) {
+      printThroughDriver(paper, '<div class="rc-center"><strong>' + (s.storeName || 'WISATA PARFUM') + '</strong><br>UJI CETAK STRUK 58MM<br>' + formatDateTimeNow() + '</div>');
+    });
+    if (res && (res.method === 'bluetooth' || res.method === 'usb')) {
+      showToast('✅ Tes cetak dikirim langsung ke printer 58mm!');
+    }
+  } catch (err) {
+    showToast('⚠️ ' + ((err && err.message) || 'Tes cetak gagal.'));
+  }
+}
+
+async function printThermal58mmNow(targetNoNota) {
+  const notaId = targetNoNota || lastSavedTransactionId;
+  const trx = [...appState.transactions, ...appState.archives].find(t => t.noNota === notaId);
+  if (!trx) {
+    showToast('Belum ada transaksi untuk dicetak.');
+    return;
+  }
+  lastSavedTransactionId = trx.noNota;
+  const escText = Thermal.formatReceiptText(trx, appState.settings);
+  try {
+    const res = await Thermal.print(escText, function(paper) {
+      printThroughDriver(paper, buildReceipt58mmHtml(trx));
+    });
+    if (res && (res.method === 'bluetooth' || res.method === 'usb')) {
+      showToast('🖨️ Struk ' + trx.noNota + ' dicetak langsung ke printer 58mm!');
+    }
+  } catch (err) {
+    showToast('⚠️ ' + ((err && err.message) || 'Gagal mencetak struk 58mm.'));
+  }
+}
+
+function directPrintLast58mm() {
+  if (!lastSavedTransactionId) {
+    showToast('Belum ada transaksi yang tersimpan untuk dicetak.');
+    return;
+  }
+  printThermal58mmNow(lastSavedTransactionId);
 }
 
 function normalizeWaPhoneV91(rawPhone) {
@@ -5540,5 +5646,6 @@ window.addEventListener('DOMContentLoaded', function() {
   recalcPosCart();
   loadSettingsToForm();
   initUxComfortHelpers();
+  if (typeof Thermal !== 'undefined') Thermal.syncUI();
   restoreSessionOnBoot();
 });
